@@ -91,6 +91,8 @@ class Releases(unittest.TestCase):
                             module("verify-client-package").verify(bad, "0.1.57", root)
 
                     elif name == "moon-ds-docker.zip":
+                        self.assertIn("data/", bundle.namelist())
+                        self.assertIn("game/", bundle.namelist())
                         self.assertTrue({"Dockerfile", "compose.yml", ".env.example", "entrypoint.sh", "moon-ds",
                                          "mod/MoonDedicated.dll", "mod/MoonLoaderCompatibility.dll",
                                          "mod/MoonSweepers.ModEngine.dll",

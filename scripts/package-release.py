@@ -54,9 +54,9 @@ def package_docker(version, output):
               for name in ("steamclient64.dll", "tier0_s64.dll", "vstdlib_s64.dll")]
     files += [(ROOT / name, name) for name in ("README.md", "LICENSE.md", "CREDITS.md", "server.properties.example")]
     files += [(ROOT / "docs" / name, f"docs/{name}") for name in DOCS]
-    # data/ is a world-writable bind folder so rootless Podman and Docker can
-    # both write to ./data without a manual chown; owners still keep backups.
-    archive(output / "moon-ds-docker.zip", files, version, extra_dirs=("data/",))
+    # data/ and game/ are world-writable bind folders so rootless Podman and
+    # Docker can both write next to compose.yml without a manual chown.
+    archive(output / "moon-ds-docker.zip", files, version, extra_dirs=("data/", "game/"))
 
 
 def package(platform, version, output):

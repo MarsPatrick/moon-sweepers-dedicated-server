@@ -4,9 +4,10 @@
 # asks for your PASSWORD (not shown) and Steam Guard if required. It downloads
 # SteamCMD + Moon Sweepers and installs BepInEx and the server mod.
 # Optional: copy .env.example to .env to preset STEAM_USER, password, GAME_DIR,
-# DATA_DIR and any MOON_* setting. DATA_DIR defaults to ./data next to
-# this compose.yml (world, backups, config); GAME_DIR defaults to the named
-# volume moon-game. Later runs can use `up -d`.
+# DATA_DIR and any MOON_* setting. Both folders default next to this compose.yml:
+# ./game holds the downloaded game + BepInEx, ./data holds the world, backups,
+# config and login cache. Override GAME_DIR/DATA_DIR to move them. Later runs
+# can use `up -d`.
 services:
   moon-ds:
     build:
@@ -33,7 +34,5 @@ services:
       - "27025:27025/udp"
       - "27026:27026/udp"
     volumes:
-      - ${GAME_DIR:-moon-game}:/srv/moon/game
+      - ${GAME_DIR:-./game}:/srv/moon/game
       - ${DATA_DIR:-./data}:/srv/moon/data
-volumes:
-  moon-game:
