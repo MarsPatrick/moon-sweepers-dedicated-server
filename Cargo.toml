@@ -1,6 +1,6 @@
 [package]
 name = "moon-ds"
-version = "0.1.7"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.89"
 description = "Dedicated server manager and server browser for Moon Sweepers (Windows + Linux)"
