@@ -76,9 +76,24 @@ namespace MoonDedicated
         {
             var m = Il2.Method(klass, name, argc);
             if (m == IntPtr.Zero || Il2.ParamCount(m) != argc) throw new MissingMethodException(name);
+            var invoke = typeof(T).GetMethod("Invoke");
+            var dp = invoke.GetParameters();
             int expected = argc + (Il2.IsStatic(m) ? 1 : 2);
-            if (typeof(T).GetMethod("Invoke").GetParameters().Length != expected)
+            if (dp.Length != expected)
                 throw new InvalidOperationException("hook signature mismatch: " + name);
+            // P2: fail at startup if a game param/return type no longer matches the delegate.
+            int off = Il2.IsStatic(m) ? 0 : 1;
+            for (int i = 0; i < argc; i++)
+            {
+                var game = Il2.ParamType(m, (uint)i);
+                var del = dp[i + off].ParameterType;
+                if (!Il2.Compat(game, del))
+                    throw new InvalidOperationException(
+                        "hook param type mismatch: " + name + "(" + i + ") game=" + game + " delegate=" + del.Name);
+            }
+            var grt = Il2.ReturnType(m);
+            if (!Il2.Compat(grt, invoke.ReturnType))
+                throw new InvalidOperationException("hook return type mismatch: " + name + " game=" + grt + " delegate=" + invoke.ReturnType.Name);
             return Detour(Il2.Code(m), replacement, name);
         }
     }

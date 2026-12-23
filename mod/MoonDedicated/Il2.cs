@@ -301,6 +301,28 @@ namespace MoonDedicated
         }
         public static uint ParamCount(IntPtr m) => method_get_param_count(m);
         public static string ParamType(IntPtr m, uint i) => Utf8(type_get_name(method_get_param(m, i)));
+        public static string ReturnType(IntPtr m) => Utf8(type_get_name(method_get_return_type(m)));
+
+        static readonly HashSet<string> PrimTypes = new HashSet<string> {
+            "Boolean","Byte","SByte","Int16","UInt16","Int32","UInt32","Int64","UInt64","Single","Double","Char"
+        };
+
+        /// P2: does the game's IL2CPP type match the delegate's declared type? IntPtr is
+        /// permissive (references and by-ref value types); enums are int-sized, so a non-
+        /// primitive name satisfies an int delegate. Catches int/float/bool swaps at startup.
+        public static bool Compat(string il2, Type dt)
+        {
+            if (dt == typeof(IntPtr)) return true;
+            if (dt == typeof(int))    return il2 == "Int32" || !PrimTypes.Contains(il2);
+            if (dt == typeof(float))  return il2 == "Single";
+            if (dt == typeof(byte))   return il2 == "Boolean" || il2 == "Byte";
+            if (dt == typeof(long))   return il2 == "Int64";
+            if (dt == typeof(ulong))  return il2 == "UInt64";
+            if (dt == typeof(short))  return il2 == "Int16";
+            if (dt == typeof(uint))   return il2 == "UInt32";
+            if (dt == typeof(double)) return il2 == "Double";
+            return true;
+        }
 
         // ---- the generic-method instantiation used by the headless texture hook -------------
         public static IntPtr CorlibClass(string ns, string name) => Class(get_corlib(), ns, name);
