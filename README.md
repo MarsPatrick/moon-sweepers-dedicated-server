@@ -1,6 +1,6 @@
 # Moon Sweepers Dedicated Server
 
-An unofficial dedicated server for **Moon Sweepers 1.1.1**, with a server browser **inside the game**. Host on your own PC or manage a server through the **AMP control panel**. Server packages are available for Windows and Linux. The host runs the real game headlessly and uses an anonymous Steam game-server identity.
+An unofficial dedicated server for **Moon Sweepers 1.1.2**, with a server browser **inside the game**. Host on your own PC or manage a server through the **AMP control panel**. Server packages are available for Windows and Linux. The host runs the real game headlessly and uses an anonymous Steam game-server identity.
 
 ![JOIN SERVER in the main menu](docs/images/main-menu-join-server.jpg)
 
@@ -22,7 +22,7 @@ For Vortex, import the client ZIP directly. For manual installation or hosting, 
 
 ## Client requirements
 
-- An owned Steam copy of **Moon Sweepers 1.1.1** on **Windows x64**.
+- An owned Steam copy of **Moon Sweepers 1.1.2** on **Windows x64**.
 - **Steam running and online** when joining a server.
 - **BepInEx 6, Unity IL2CPP, Windows x64**. Use the build specified by the [Moon Sweepers BepInEx Patcher](https://www.nexusmods.com/moonsweepers/mods/9); Mono and CoreCLR loader packages are not interchangeable with the IL2CPP package.
 - The [Moon Sweepers BepInEx Patcher](https://www.nexusmods.com/moonsweepers/mods/9), installed separately. Keep it installed alongside the compatibility patcher included here.
@@ -162,7 +162,7 @@ To change the rules of an existing world, stop the server, move its slot folder 
 
 ## Game 1.1 changes (from 1.0.x)
 
-Game 1.1 (Unity 6000.6.0f1, IL2CPP metadata v108; 1.1.1 is current) is a large update. Comparing the decompiled game code of 1.0.6 and 1.1.1:
+Game 1.1 (Unity 6000.6.0f1, IL2CPP metadata v108; 1.1.2 is current) is a large update. Comparing the decompiled game code of 1.0.6 and 1.1.1:
 
 | | 1.0.6 | 1.1.1 |
 |---|---|---|
@@ -196,13 +196,13 @@ Known gaps (being worked on): the new 1.1 systems run in the real game on the ho
 
 For the cleaning/saving investigation and the exact local tests performed for 0.1.6, see [the cleaning and persistence audit](docs/AUDIT-CLEANING-2026-11-14.md). Use matching updated client/server files. Old test marks that were already changed by a previous build remain changed in that save; evaluate new strokes on untouched ground.
 
-* **No JOIN SERVER:** check `BepInEx/LogOutput.log`, verify game version 1.1.1 and ensure one `MoonDedicated.dll` is installed under `plugins`. The client needs the patcher as well as BepInEx.
+* **No JOIN SERVER:** check `BepInEx/LogOutput.log`, verify game version 1.1.2 and ensure one `MoonDedicated.dll` is installed under `plugins`. The client needs the patcher as well as BepInEx.
 * **Server unreachable:** wait for READY, refresh the entry, and check the **query** port, host address and firewall/NAT settings. Use `127.0.0.1` only on the host PC.
 * **Join rejected:** match game/client/server versions and required mods; verify the password and allow-list. Keep Steam online. See the server console and `BepInEx/moon-ds/server.log` for admission details.
 * **Save/backup failure:** retain logs and existing backups. The manager reports failures and exits nonzero after an unconfirmed final save; do not treat that shutdown as a successful backup.
 * **Loader warnings about Class::Init or Unity module preloading:** install both DLLs from the complete release and restart. The compatibility patcher uses Unity's exported metadata API and repairs malformed generated nested-type metadata before loading. Originals remain beside the affected interop DLLs as `.before-moon-repair-<hash>`. Warning/error logging stays enabled. See [loader compatibility details](docs/LOADER-COMPATIBILITY.md).
 
-Windows local hosting, Steam authentication, world download and isolated storage have been exercised. Linux compilation and automated manager/protocol regressions are checked. On game 1.1.1 the Linux/Wine runtime has been exercised in Docker (local and on a VPS): startup to READY, external query, one player joining from a Proton client, autosave on leave, console `save`, and graceful stop with backup. AMP deployment, multiple simultaneous players and long-running vehicle/desync behavior still need acceptance testing. The embedded browser supports mouse and keyboard text entry; controller navigation is not implemented.
+Windows local hosting, Steam authentication, world download and isolated storage have been exercised. Linux compilation and automated manager/protocol regressions are checked. On game 1.1.2 the Linux/Wine runtime has been exercised in Docker (local and on a VPS): startup to READY, external query, one player joining from a Proton client, autosave on leave, console `save`, and graceful stop with backup. AMP deployment, multiple simultaneous players and long-running vehicle/desync behavior still need acceptance testing. The embedded browser supports mouse and keyboard text entry; controller navigation is not implemented.
 
 ## Development and automatic releases
 

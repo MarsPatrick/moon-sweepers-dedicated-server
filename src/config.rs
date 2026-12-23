@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 pub const APP_ID: u32 = 5335510;
-pub const SUPPORTED_GAME: &str = "1.1.1";
+pub const SUPPORTED_GAME: &str = "1.1.2";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ModReq {

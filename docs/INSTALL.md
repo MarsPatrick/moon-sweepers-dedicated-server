@@ -1,6 +1,6 @@
 # Install
 
-You need a copy of Moon Sweepers 1.1.1 that you own. The server runs **a copy of your own game folder** (the game has no separate server download). Do not share or publish that copy.
+You need a copy of Moon Sweepers 1.1.2 that you own. The server runs **a copy of your own game folder** (the game has no separate server download). Do not share or publish that copy.
 
 ## 0. Prepare a game folder with the mod (once)
 
