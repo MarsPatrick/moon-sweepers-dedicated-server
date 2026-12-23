@@ -696,16 +696,21 @@ pub fn install_payload(s: &Settings, say: &dyn Fn(&str)) -> Result<(), String> {
         .ok()
         .and_then(|p| p.parent().map(|p| p.to_path_buf()))
         .unwrap_or_default();
-    for (filename, folder) in [
-        ("MoonDedicated.dll", "plugins"),
-        ("MoonLoaderCompatibility.dll", "patchers"),
+    for (filename, folder, subdir) in [
+        ("MoonDedicated.dll", "plugins", "MoonDedicated"),
+        ("MoonLoaderCompatibility.dll", "patchers", "MoonDedicated"),
+        (
+            "MoonSweepers.ModEngine.dll",
+            "patchers",
+            "MoonSweepers.ModEngine",
+        ),
     ] {
         let candidates = [
             exe_dir.join("mod").join(filename),
             exe_dir.join(filename),
             PathBuf::from("mod").join(filename),
         ];
-        let target_dir = bep.join(folder).join("MoonDedicated");
+        let target_dir = bep.join(folder).join(subdir);
         let target = target_dir.join(filename);
         if let Some(src) = candidates.iter().find(|p| p.exists()) {
             std::fs::create_dir_all(&target_dir).map_err(|e| e.to_string())?;

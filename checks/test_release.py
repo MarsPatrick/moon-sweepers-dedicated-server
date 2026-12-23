@@ -35,7 +35,7 @@ class Releases(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = pathlib.Path(folder)
             packer.ROOT = root
-            files = ["target/release/moon-ds.exe", "target/release/moon-server.exe", "target/release/moon-ds", "target/release/moon-server", "mod/MoonDedicated.dll", "mod/MoonLoaderCompatibility.dll", "scripts/install-client.ps1", "README.md", "LICENSE.md", "CREDITS.md", "server.properties.example", "amp/template.json"]
+            files = ["target/release/moon-ds.exe", "target/release/moon-server.exe", "target/release/moon-ds", "target/release/moon-server", "mod/MoonDedicated.dll", "mod/MoonLoaderCompatibility.dll", "mod/MoonSweepers.ModEngine.dll", "scripts/install-client.ps1", "README.md", "LICENSE.md", "CREDITS.md", "server.properties.example", "amp/template.json"]
             files += [f"docs/{name}" for name in packer.DOCS]
             files += ["docker/Dockerfile.bundle", "docker/compose.bundle.yml", "docker/entrypoint.sh", "docker/redist/steamclient64.dll", "docker/redist/tier0_s64.dll", "docker/redist/vstdlib_s64.dll"]
             files += ["craft.json", "agent-session.jsonl", "server/game/MoonSweepers.exe", "server/data/world/private.moon", "docs/AUDIT-private.md"]
@@ -54,6 +54,7 @@ class Releases(unittest.TestCase):
                         expected = {
                             "BepInEx/plugins/MoonDedicated/MoonDedicated.dll",
                             "BepInEx/patchers/MoonDedicated/MoonLoaderCompatibility.dll",
+                            "BepInEx/patchers/MoonSweepers.ModEngine/MoonSweepers.ModEngine.dll",
                             *(f"BepInEx/plugins/MoonDedicated/docs/{n}" for n in ("README.md", "LICENSE.md", "CREDITS.md", "VERSION.txt")),
                         }
                         self.assertEqual({n for n in bundle.namelist() if not n.endswith("/")}, expected)
@@ -62,6 +63,7 @@ class Releases(unittest.TestCase):
                         self.assertIn("BepInEx/patchers/", bundle.namelist())
                         self.assertEqual(bundle.read("BepInEx/plugins/MoonDedicated/MoonDedicated.dll"), (root / "mod/MoonDedicated.dll").read_bytes())
                         self.assertEqual(bundle.read("BepInEx/patchers/MoonDedicated/MoonLoaderCompatibility.dll"), (root / "mod/MoonLoaderCompatibility.dll").read_bytes())
+                        self.assertEqual(bundle.read("BepInEx/patchers/MoonSweepers.ModEngine/MoonSweepers.ModEngine.dll"), (root / "mod/MoonSweepers.ModEngine.dll").read_bytes())
                         module("verify-client-package").verify(path, "0.1.57", root)
                         # A layout regression must be rejected even with a valid ZIP/checksum.
                         bad = root / "dist/wrong-client.zip"
@@ -79,12 +81,14 @@ class Releases(unittest.TestCase):
                     elif name == "moon-ds-docker.zip":
                         self.assertTrue({"Dockerfile", "compose.yml", "entrypoint.sh", "moon-ds",
                                          "mod/MoonDedicated.dll", "mod/MoonLoaderCompatibility.dll",
+                                         "mod/MoonSweepers.ModEngine.dll",
                                          "redist/steamclient64.dll", "docs/INSTALL.md"} <= set(bundle.namelist()))
                         self.assertEqual(bundle.read("VERSION.txt"), b"0.1.57\n")
                     else:
                         self.assertIn("docs/INSTALL.md", bundle.namelist())
                         self.assertIn("mod/MoonDedicated.dll", bundle.namelist())
                         self.assertIn("mod/MoonLoaderCompatibility.dll", bundle.namelist())
+                        self.assertIn("mod/MoonSweepers.ModEngine.dll", bundle.namelist())
                         self.assertEqual(bundle.read("VERSION.txt"), b"0.1.57\n")
                 self.assertEqual(path.with_name(name + ".sha256").read_text().split()[0], hashlib.sha256(path.read_bytes()).hexdigest())
 

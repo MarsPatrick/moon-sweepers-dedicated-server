@@ -4,7 +4,7 @@ An unofficial dedicated server for **Moon Sweepers 1.1.2**, with a server browse
 
 ![JOIN SERVER in the main menu](docs/images/main-menu-join-server.jpg)
 
-You must own Moon Sweepers. Game files, BepInEx and the game patcher are **not bundled**. This project is not affiliated with the game's developers or Valve.
+You must own Moon Sweepers. Game files and BepInEx are **not bundled**; the Moon Sweepers patcher and mods are included. This project is not affiliated with the game's developers or Valve.
 
 ## Choose a download
 
@@ -26,37 +26,37 @@ For Vortex, import the client ZIP directly. For manual installation or hosting, 
 - An owned Steam copy of **Moon Sweepers 1.1.2** on **Windows x64**.
 - **Steam running and online** when joining a server.
 - **BepInEx 6, Unity IL2CPP, Windows x64**. Use the build specified by the [Moon Sweepers BepInEx Patcher](https://www.nexusmods.com/moonsweepers/mods/9); Mono and CoreCLR loader packages are not interchangeable with the IL2CPP package.
-- The [Moon Sweepers BepInEx Patcher](https://www.nexusmods.com/moonsweepers/mods/9), installed separately. Keep it installed alongside the compatibility patcher included here.
-- Both included DLLs: `MoonDedicated.dll` and `MoonLoaderCompatibility.dll`.
+- All three included DLLs: `MoonDedicated.dll`, `MoonLoaderCompatibility.dll` and `MoonSweepers.ModEngine.dll` (the Moon Sweepers patcher).
 - A compatible dedicated server, its address/query port, and its password if required. Use matching client/server releases and install any additional mods required by the host.
 - **For Vortex installation only:** [Vortex](https://www.nexusmods.com/about/vortex/) and the [Moon Sweepers Vortex Extension](https://www.nexusmods.com/site/mods/2517). Vortex is optional for manual installation.
 
-The game, BepInEx, the required Nexus patcher and the Vortex extension are separate requirements; they are not bundled in the client ZIP.
+The game and BepInEx are separate requirements; the patcher and mods are bundled in the client ZIP. Vortex is only needed for Vortex installation.
 
 ## Join a server
 
 ### With Vortex
 
 1. Install Vortex and the [Moon Sweepers Vortex Extension](https://www.nexusmods.com/site/mods/2517), then select Moon Sweepers as a managed game. Restart Vortex if the extension requests it.
-2. Install **BepInEx 6 Unity IL2CPP Windows x64** and the [Moon Sweepers BepInEx Patcher](https://www.nexusmods.com/moonsweepers/mods/9), following the patcher's instructions. Start the game once to finish loader setup, then close it. Follow any additional restart instructions on the patcher's page.
+2. Install **BepInEx 6 Unity IL2CPP Windows x64**, following its instructions. Start the game once to finish loader setup, then close it.
 3. Download this mod using **Mod Manager Download**, or use Vortex's **Install From File** to select `moon-client.zip`. Keep the ZIP intact when importing it into Vortex.
-4. Enable the mod and **Deploy Mods**. The ZIP installs the client plugin and compatibility patcher into their respective BepInEx folders; no PowerShell script is needed.
+4. Enable the mod and **Deploy Mods**. The ZIP installs the client plugin, compatibility patcher and Moon Sweepers patcher into their respective BepInEx folders; no PowerShell script is needed.
 5. Start Steam and Moon Sweepers. Select **JOIN SERVER**, below **QUIT GAME**.
 
 ### Manually
 
-1. Install the same BepInEx and Moon Sweepers patcher prerequisites, start the game once, then close it.
+1. Install BepInEx 6 Unity IL2CPP Windows x64, start the game once, then close it.
 2. Extract `moon-client.zip` and copy its `BepInEx` folder into your own Moon Sweepers game folder, merging folders when prompted.
 3. Confirm that the DLLs are in these locations relative to your game folder:
 
    ```text
    BepInEx/plugins/MoonDedicated/MoonDedicated.dll
    BepInEx/patchers/MoonDedicated/MoonLoaderCompatibility.dll
+   BepInEx/patchers/MoonSweepers.ModEngine/MoonSweepers.ModEngine.dll
    ```
 
 4. Start Steam and the game, then select **JOIN SERVER**.
 
-When upgrading, close the game first and keep only one active copy of each included DLL. Remove older manual copies of these two DLLs from other locations before switching to Vortex. Keep the separate Moon Sweepers BepInEx Patcher installed.
+When upgrading, close the game first and keep only one active copy of each included DLL. Remove older manual copies of these DLLs from other locations before switching to Vortex.
 
 ### Connect
 
@@ -135,7 +135,7 @@ MOON_SERVER_PASSWORD=change-me docker compose up
 
 * `GAME_DIR` is mounted read-write (BepInEx writes its interop cache and logs there). `DATA_DIR` holds the world, backups, SteamCMD login cache and the Wine prefix. The container runs as UID 1000.
 * UDP 27025 (game) and 27026 (query) are published. Every `MOON_*` setting can be passed as an environment variable.
-* The game itself is **never** in the image. The Moon Sweepers BepInEx Patcher from Nexus is not bundled; install it into `GAME_DIR` if the loader requires it on your game build.
+* The game itself is **never** in the image. BepInEx and the Moon Sweepers patcher are downloaded/installed into `GAME_DIR` automatically on first start.
 * `docker stop` sends SIGTERM, which `moon-ds` treats as `stop`: the world is saved and backed up first (`stop_grace_period: 150s`).
 * Console commands: `docker exec <container> /opt/moon/moon-ds send save` (`status`, `players`, `backup`, `say <text>`, `kick <steamid>`). On Docker Desktop bind mounts the runtime lock is not visible to `docker exec`, so `send` reports "not running" there; native Docker works.
 * When the game updates, copy the new game files over `GAME_DIR` (keep its `BepInEx/` folder) and restart: the Nexus patcher regenerates interop on the next start.
@@ -203,11 +203,11 @@ Known gaps (being worked on): the new 1.1 systems run in the real game on the ho
 
 For the cleaning/saving investigation and the exact local tests performed for 0.1.6, see [the cleaning and persistence audit](docs/AUDIT-CLEANING-2026-11-14.md). Use matching updated client/server files. Old test marks that were already changed by a previous build remain changed in that save; evaluate new strokes on untouched ground.
 
-* **No JOIN SERVER:** check `BepInEx/LogOutput.log`, verify game version 1.1.2 and ensure one `MoonDedicated.dll` is installed under `plugins`. The client needs the patcher as well as BepInEx.
+* **No JOIN SERVER:** check `BepInEx/LogOutput.log`, verify game version 1.1.2 and ensure one `MoonDedicated.dll` is installed under `plugins` and the included patcher under `patchers/MoonSweepers.ModEngine`.
 * **Server unreachable:** wait for READY, refresh the entry, and check the **query** port, host address and firewall/NAT settings. Use `127.0.0.1` only on the host PC.
 * **Join rejected:** match game/client/server versions and required mods; verify the password and allow-list. Keep Steam online. See the server console and `BepInEx/moon-ds/server.log` for admission details.
 * **Save/backup failure:** retain logs and existing backups. The manager reports failures and exits nonzero after an unconfirmed final save; do not treat that shutdown as a successful backup.
-* **Loader warnings about Class::Init or Unity module preloading:** install both DLLs from the complete release and restart. The compatibility patcher uses Unity's exported metadata API and repairs malformed generated nested-type metadata before loading. Originals remain beside the affected interop DLLs as `.before-moon-repair-<hash>`. Warning/error logging stays enabled. See [loader compatibility details](docs/LOADER-COMPATIBILITY.md).
+* **Loader warnings about Class::Init or Unity module preloading:** install all three DLLs from the complete release and restart. The compatibility patcher uses Unity's exported metadata API and repairs malformed generated nested-type metadata before loading. Originals remain beside the affected interop DLLs as `.before-moon-repair-<hash>`. Warning/error logging stays enabled. See [loader compatibility details](docs/LOADER-COMPATIBILITY.md).
 
 Windows local hosting, Steam authentication, world download and isolated storage have been exercised. Linux compilation and automated manager/protocol regressions are checked. On game 1.1.2 the Linux/Wine runtime has been exercised in Docker (local and on a VPS): startup to READY, external query, one player joining from a Proton client, autosave on leave, console `save`, and graceful stop with backup. AMP deployment, multiple simultaneous players and long-running vehicle/desync behavior still need acceptance testing. The embedded browser supports mouse and keyboard text entry; controller navigation is not implemented.
 

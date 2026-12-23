@@ -39,6 +39,7 @@ RUN dpkg --add-architecture i386 \
  && chown -R moon:moon /srv/moon
 COPY --from=manager /src/target/release/moon-ds /opt/moon/moon-ds
 COPY --from=mod /src/mod/MoonDedicated.dll /src/mod/MoonLoaderCompatibility.dll /opt/moon/mod/
+COPY mod/MoonSweepers.ModEngine.dll /opt/moon/mod/
 COPY docker/redist/steamclient64.dll docker/redist/tier0_s64.dll docker/redist/vstdlib_s64.dll /opt/moon/redist/
 COPY docker/entrypoint.sh /opt/moon/entrypoint.sh
 RUN chmod 755 /opt/moon/entrypoint.sh /opt/moon/moon-ds

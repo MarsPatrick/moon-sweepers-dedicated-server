@@ -11,5 +11,6 @@ At run time the tools read or copy your own installed copy (`moon-ds import`, `m
 * BepInEx (LGPL-2.1) and Il2CppInterop, MonoMod — referenced at build time by the mod; not redistributed here.
 * Mono.Cecil — referenced by the loader compatibility patcher to repair malformed generated metadata; supplied by the user's BepInEx installation. The compatibility patcher uses Il2CppInterop's documented source behavior for its exported metadata initialization entry; it does not bundle a modified loader or generated game assemblies.
 * Rust crates: macroquad, serde, serde_json, zip, ctrlc, windows-sys (MIT/Apache-2.0).
+* Moon Sweepers ModEngine patcher (`MoonSweepers.ModEngine.dll`) by **boverson777**, distributed from the release package with its unmodified DLL; see the [Moon Sweepers BepInEx Patcher](https://www.nexusmods.com/moonsweepers/mods/9).
 * AMP template format: CubeCoders/AMPTemplates (reference only).
 * Steamworks SDK public API names and the Valve query protocol (A2S) are used as documented by Valve.

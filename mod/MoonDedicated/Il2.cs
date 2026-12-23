@@ -312,12 +312,16 @@ namespace MoonDedicated
         /// primitive name satisfies an int delegate. Catches int/float/bool swaps at startup.
         public static bool Compat(string il2, Type dt)
         {
+            // IL2CPP reports some types with their namespace (System.Boolean).
+            int dot = il2.LastIndexOf('.');
+            if (dot >= 0) il2 = il2.Substring(dot + 1);
             if (dt == typeof(IntPtr)) return true;
             if (dt == typeof(int))    return il2 == "Int32" || !PrimTypes.Contains(il2);
             if (dt == typeof(float))  return il2 == "Single";
             if (dt == typeof(byte))   return il2 == "Boolean" || il2 == "Byte";
             if (dt == typeof(long))   return il2 == "Int64";
-            if (dt == typeof(ulong))  return il2 == "UInt64";
+            // CSteamID is a single-ulong struct passed/returned like UInt64.
+            if (dt == typeof(ulong))  return il2 == "UInt64" || il2 == "CSteamID" || il2 == "Steamworks.CSteamID";
             if (dt == typeof(short))  return il2 == "Int16";
             if (dt == typeof(uint))   return il2 == "UInt32";
             if (dt == typeof(double)) return il2 == "Double";

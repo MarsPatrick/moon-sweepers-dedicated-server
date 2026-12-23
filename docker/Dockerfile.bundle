@@ -11,7 +11,7 @@ RUN dpkg --add-architecture i386 \
  && mkdir -p /srv/moon/game /srv/moon/data /opt/moon/mod /opt/moon/redist \
  && chown -R moon:moon /srv/moon
 COPY moon-ds /opt/moon/moon-ds
-COPY mod/MoonDedicated.dll mod/MoonLoaderCompatibility.dll /opt/moon/mod/
+COPY mod/MoonDedicated.dll mod/MoonLoaderCompatibility.dll mod/MoonSweepers.ModEngine.dll /opt/moon/mod/
 COPY redist/steamclient64.dll redist/tier0_s64.dll redist/vstdlib_s64.dll /opt/moon/redist/
 COPY entrypoint.sh /opt/moon/entrypoint.sh
 RUN chmod 755 /opt/moon/entrypoint.sh /opt/moon/moon-ds

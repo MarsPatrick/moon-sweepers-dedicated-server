@@ -42,6 +42,7 @@ def package_docker(version, output):
         (ROOT / "target/release/moon-ds", "moon-ds"),
         (ROOT / "mod/MoonDedicated.dll", "mod/MoonDedicated.dll"),
         (ROOT / "mod/MoonLoaderCompatibility.dll", "mod/MoonLoaderCompatibility.dll"),
+        (ROOT / "mod/MoonSweepers.ModEngine.dll", "mod/MoonSweepers.ModEngine.dll"),
     ]
     files += [(ROOT / "docker/redist" / name, f"redist/{name}")
               for name in ("steamclient64.dll", "tier0_s64.dll", "vstdlib_s64.dll")]
@@ -57,7 +58,8 @@ def package(platform, version, output):
     host = ROOT / f"target/release/moon-server{extension}"
     mod = ROOT / "mod/MoonDedicated.dll"
     compatibility = ROOT / "mod/MoonLoaderCompatibility.dll"
-    files = [(manager, manager.name), (host, host.name), (mod, "mod/MoonDedicated.dll"), (compatibility, "mod/MoonLoaderCompatibility.dll")]
+    patcher = ROOT / "mod/MoonSweepers.ModEngine.dll"
+    files = [(manager, manager.name), (host, host.name), (mod, "mod/MoonDedicated.dll"), (compatibility, "mod/MoonLoaderCompatibility.dll"), (patcher, "mod/MoonSweepers.ModEngine.dll")]
     files += [(ROOT / name, name) for name in ("README.md", "LICENSE.md", "CREDITS.md", "server.properties.example")]
     files += [(ROOT / "docs" / name, f"docs/{name}") for name in DOCS]
     files += [(p, f"amp/{p.name}") for p in sorted((ROOT / "amp").iterdir()) if p.is_file()]
@@ -70,6 +72,7 @@ def package(platform, version, output):
         archive(output / "moon-client.zip", [
                 (mod, "BepInEx/plugins/MoonDedicated/MoonDedicated.dll"),
                 (compatibility, "BepInEx/patchers/MoonDedicated/MoonLoaderCompatibility.dll"),
+                (patcher, "BepInEx/patchers/MoonSweepers.ModEngine/MoonSweepers.ModEngine.dll"),
                 (ROOT / "docs/CLIENT.md", f"{client_docs}/README.md"),
                 (ROOT / "LICENSE.md", f"{client_docs}/LICENSE.md"),
                 (ROOT / "CREDITS.md", f"{client_docs}/CREDITS.md")], version,

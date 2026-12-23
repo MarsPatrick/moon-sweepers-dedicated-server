@@ -12,6 +12,8 @@ $dll = Join-Path $kitRoot 'mod/MoonDedicated.dll'
 if (-not (Test-Path -LiteralPath $dll)) { throw 'MoonDedicated.dll is missing from mod/.' }
 $compatibility = Join-Path $kitRoot 'mod/MoonLoaderCompatibility.dll'
 if (-not (Test-Path -LiteralPath $compatibility)) { throw 'MoonLoaderCompatibility.dll is missing from mod/. Extract the complete client ZIP.' }
+$enginePatcher = Join-Path $kitRoot 'mod/MoonSweepers.ModEngine.dll'
+if (-not (Test-Path -LiteralPath $enginePatcher)) { throw 'MoonSweepers.ModEngine.dll is missing from mod/. Extract the complete client ZIP.' }
 $target = Join-Path $gameRoot 'BepInEx/plugins/MoonDedicated'
 New-Item -ItemType Directory -Path $target -Force | Out-Null
 $payload = @($dll)
@@ -35,5 +37,14 @@ if (Test-Path -LiteralPath $loaderDestination) {
 }
 Copy-Item -LiteralPath $compatibility -Destination $loaderDestination -Force
 if ((Get-FileHash -LiteralPath $compatibility -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $loaderDestination -Algorithm SHA256).Hash) { throw 'Loader installation verification failed' }
+$engineTarget = Join-Path $gameRoot 'BepInEx/patchers/MoonSweepers.ModEngine'
+New-Item -ItemType Directory -Path $engineTarget -Force | Out-Null
+$engineDestination = Join-Path $engineTarget 'MoonSweepers.ModEngine.dll'
+if (Test-Path -LiteralPath $engineDestination) {
+    Copy-Item -LiteralPath $engineDestination -Destination ($engineDestination + '.backup-' + [Guid]::NewGuid().ToString('N'))
+}
+Copy-Item -LiteralPath $enginePatcher -Destination $engineDestination -Force
+if ((Get-FileHash -LiteralPath $enginePatcher -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $engineDestination -Algorithm SHA256).Hash) { throw 'Engine patcher installation verification failed' }
 Write-Host "Loader compatibility installed in $loaderTarget."
+Write-Host "Engine patcher installed in $engineTarget."
 Write-Host "Client installed in $target. Start Moon Sweepers and choose JOIN SERVER."

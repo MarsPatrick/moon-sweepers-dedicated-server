@@ -10,7 +10,7 @@ GAME_DIR="${MOON_GAME_DIR:-/srv/moon/game}"
 DATA_DIR="${MOON_DATA_DIR:-/srv/moon/data}"
 REDIST_DIR="${MOON_STEAM_REDIST_DIR:-/opt/moon/redist}"
 STEAMCMD_DIR="${MOON_STEAMCMD_DIR:-$DATA_DIR/steamcmd}"
-BEPINEX_URL="${MOON_BEPINEX_URL:-https://builds.bepinex.dev/projects/bepinex_be/794/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.794%2B54792c7.zip}"
+BEPINEX_URL="${MOON_BEPINEX_URL:-https://builds.bepinex.dev/projects/bepinex_be/793/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip}"
 APP_ID=5335510
 
 say() { printf '[entrypoint] %s\n' "$*" >&2; }
@@ -55,7 +55,7 @@ download_game() {
 
 ensure_bepinex() {
     [ -d "$GAME_DIR/BepInEx/core" ] && return 0
-    say "descargando BepInEx 6 IL2CPP (be.794) ..."
+    say "descargando BepInEx 6 IL2CPP (be.793) ..."
     tmp="$DATA_DIR/bepinex.zip"
     curl --retry 3 -fsSL "$BEPINEX_URL" -o "$tmp"
     unzip -q -o "$tmp" -d "$GAME_DIR"

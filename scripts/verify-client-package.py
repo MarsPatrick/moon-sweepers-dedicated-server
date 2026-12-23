@@ -7,12 +7,14 @@ import zipfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PLUGIN = "BepInEx/plugins/MoonDedicated/"
 PATCHER = "BepInEx/patchers/MoonDedicated/"
+ENGINE_PATCHER = "BepInEx/patchers/MoonSweepers.ModEngine/"
 
 
 def verify(path, version, root=ROOT):
     sources = {
         PLUGIN + "MoonDedicated.dll": root / "mod/MoonDedicated.dll",
         PATCHER + "MoonLoaderCompatibility.dll": root / "mod/MoonLoaderCompatibility.dll",
+        ENGINE_PATCHER + "MoonSweepers.ModEngine.dll": root / "mod/MoonSweepers.ModEngine.dll",
         PLUGIN + "docs/README.md": root / "docs/CLIENT.md",
         PLUGIN + "docs/LICENSE.md": root / "LICENSE.md",
         PLUGIN + "docs/CREDITS.md": root / "CREDITS.md",
