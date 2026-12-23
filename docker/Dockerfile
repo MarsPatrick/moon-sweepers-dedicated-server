@@ -1,8 +1,8 @@
 # Moon Sweepers dedicated server: moon-ds + Wine + Xvfb (no GPU, no Steam client).
-# The game itself is NOT in the image: mount a prepared game folder (game + BepInEx 6
-# IL2CPP + Nexus "MoonSweepers BepInEx Patcher") at /srv/moon/game.
-#
 # Build from the repository root:  docker build -f docker/Dockerfile -t moon-ds .
+# On first start the entrypoint downloads SteamCMD, asks for a Steam account with
+# the game, downloads Moon Sweepers (app 5335510), installs BepInEx 6 IL2CPP and
+# the mod into the game volume, and then serves.
 
 # ---------- 1. mod DLLs (MoonDedicated + MoonLoaderCompatibility)
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS mod
@@ -28,11 +28,14 @@ RUN cargo build --release --locked --bin moon-ds -j 2 && strip target/release/mo
 # CDN hostnames (steampipe.steamcontent.com, cm0.steam.valve.com) -> "no name
 # available" (38). Downloaded once on the host with SteamCMD.
 FROM debian:trixie-slim
-RUN apt-get update \
- && apt-get install -y --no-install-recommends wine wine64 xvfb xauth ca-certificates tini procps \
+RUN dpkg --add-architecture i386 \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends \
+      wine wine64 xvfb xauth ca-certificates tini procps curl unzip \
+      libc6:i386 libstdc++6:i386 libgcc-s1:i386 \
  && rm -rf /var/lib/apt/lists/* \
  && useradd -m -u 1000 -s /bin/bash moon \
- && mkdir -p /srv/moon/game /srv/moon/data \
+ && mkdir -p /srv/moon/game /srv/moon/data /opt/moon/mod /opt/moon/redist \
  && chown -R moon:moon /srv/moon
 COPY --from=manager /src/target/release/moon-ds /opt/moon/moon-ds
 COPY --from=mod /src/mod/MoonDedicated.dll /src/mod/MoonLoaderCompatibility.dll /opt/moon/mod/

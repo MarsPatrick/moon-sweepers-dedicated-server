@@ -1,0 +1,32 @@
+# Release bundle image (prebuilt moon-ds + mod + redist; no source build).
+# Extracted from moon-ds-docker.zip, built locally by compose.yml.
+FROM debian:trixie-slim
+RUN dpkg --add-architecture i386 \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends \
+      wine wine64 xvfb xauth ca-certificates tini procps curl unzip \
+      libc6:i386 libstdc++6:i386 libgcc-s1:i386 \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd -m -u 1000 -s /bin/bash moon \
+ && mkdir -p /srv/moon/game /srv/moon/data /opt/moon/mod /opt/moon/redist \
+ && chown -R moon:moon /srv/moon
+COPY moon-ds /opt/moon/moon-ds
+COPY mod/MoonDedicated.dll mod/MoonLoaderCompatibility.dll /opt/moon/mod/
+COPY redist/steamclient64.dll redist/tier0_s64.dll redist/vstdlib_s64.dll /opt/moon/redist/
+COPY entrypoint.sh /opt/moon/entrypoint.sh
+RUN chmod 755 /opt/moon/entrypoint.sh /opt/moon/moon-ds
+
+ENV MOON_GAME_DIR=/srv/moon/game \
+    MOON_DATA_DIR=/srv/moon/data \
+    MOON_STEAM_REDIST_DIR=/opt/moon/redist \
+    MOON_WINE=wine \
+    MOON_GAME_PORT=27025 \
+    MOON_QUERY_PORT=27026
+
+USER moon
+WORKDIR /srv/moon/data
+VOLUME ["/srv/moon/game", "/srv/moon/data"]
+EXPOSE 27025/udp 27026/udp
+STOPSIGNAL SIGTERM
+ENTRYPOINT ["/usr/bin/tini", "--", "/opt/moon/entrypoint.sh"]
+CMD ["serve"]

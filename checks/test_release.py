@@ -37,6 +37,7 @@ class Releases(unittest.TestCase):
             packer.ROOT = root
             files = ["target/release/moon-ds.exe", "target/release/moon-server.exe", "target/release/moon-ds", "target/release/moon-server", "mod/MoonDedicated.dll", "mod/MoonLoaderCompatibility.dll", "scripts/install-client.ps1", "README.md", "LICENSE.md", "CREDITS.md", "server.properties.example", "amp/template.json"]
             files += [f"docs/{name}" for name in packer.DOCS]
+            files += ["docker/Dockerfile.bundle", "docker/compose.bundle.yml", "docker/entrypoint.sh", "docker/redist/steamclient64.dll", "docker/redist/tier0_s64.dll", "docker/redist/vstdlib_s64.dll"]
             files += ["craft.json", "agent-session.jsonl", "server/game/MoonSweepers.exe", "server/data/world/private.moon", "docs/AUDIT-private.md"]
             for name in files:
                 path = root / name
@@ -44,7 +45,7 @@ class Releases(unittest.TestCase):
                 path.write_text(name)
             for platform in ("windows", "linux"):
                 packer.package(platform, "0.1.57", root / "dist")
-            for name in ("moon-client.zip", "moon-ds-windows-x86_64.zip", "moon-ds-linux-x86_64.zip"):
+            for name in ("moon-client.zip", "moon-ds-windows-x86_64.zip", "moon-ds-linux-x86_64.zip", "moon-ds-docker.zip"):
                 path = root / "dist" / name
                 with zipfile.ZipFile(path) as bundle:
                     self.assertFalse(any("craft" in p or p.startswith("server/") or "private" in p for p in bundle.namelist()))
@@ -75,6 +76,11 @@ class Releases(unittest.TestCase):
                         with self.assertRaises(AssertionError):
                             module("verify-client-package").verify(bad, "0.1.57", root)
 
+                    elif name == "moon-ds-docker.zip":
+                        self.assertTrue({"Dockerfile", "compose.yml", "entrypoint.sh", "moon-ds",
+                                         "mod/MoonDedicated.dll", "mod/MoonLoaderCompatibility.dll",
+                                         "redist/steamclient64.dll", "docs/INSTALL.md"} <= set(bundle.namelist()))
+                        self.assertEqual(bundle.read("VERSION.txt"), b"0.1.57\n")
                     else:
                         self.assertIn("docs/INSTALL.md", bundle.namelist())
                         self.assertIn("mod/MoonDedicated.dll", bundle.namelist())

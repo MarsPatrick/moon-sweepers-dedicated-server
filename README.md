@@ -14,7 +14,8 @@ Open this repository's [**Releases** page](https://github.com/MystifiedSky/moon-
 |---|---|
 | Join a server | **moon-client.zip** |
 | Host on Windows, including a local test | **moon-ds-windows-x86_64.zip** |
-| Host on Linux | **moon-ds-linux-x86_64.zip** |
+| Host on Linux with Docker or Podman (no clone) | **moon-ds-docker.zip** |
+| Host on Linux without Docker | **moon-ds-linux-x86_64.zip** |
 | Host through the AMP control panel | Use the template in `amp/`; AMP downloads the package for its host operating system |
 | Manually update an already prepared client | **MoonDedicated.dll** and **MoonLoaderCompatibility.dll** |
 
@@ -115,20 +116,26 @@ Linux runs the Windows game through **64-bit Wine and Xvfb**. Prepare an owned g
 
 See [Linux installation details](docs/INSTALL.md#host-on-linux) for prerequisites and [all settings](docs/CONFIG.md) for configuration options.
 
-## Host with Docker (Linux)
+## Host with Docker or Podman (Linux)
 
-`docker/` contains an image that bundles `moon-ds`, the compiled mod, Valve's Steamworks redistributable (downloaded anonymously with SteamCMD at build time), Wine and Xvfb. No GPU, no Steam client and no Steam login are needed. The game itself is **never** in the image: mount your own prepared game folder (game + BepInEx 6 IL2CPP + the Nexus patcher).
+Download **moon-ds-docker.zip** from the release page, extract it, and run `docker compose up` (or `podman compose up`). No repository clone or build tools are needed. On first start the container:
+
+1. downloads SteamCMD into the data volume;
+2. asks interactively for a Steam account that owns Moon Sweepers (password / Steam Guard included);
+3. downloads the game (app 5335510, Windows build) into the game volume;
+4. installs BepInEx 6 IL2CPP and the server mod from the release, then starts the server.
+
+The first run must be in the foreground so you can type the Steam credentials. Later starts skip the download and can use `-d`. Set `STEAM_USER` in `.env` to skip the account prompt, `MOON_UPDATE_GAME=1` to update the game through SteamCMD, and `GAME_DIR`/`DATA_DIR` to use bind mounts instead of named volumes. Every `MOON_*` setting can be passed as an environment variable.
 
 ```sh
-# from the repository root
-docker build -f docker/Dockerfile -t moon-ds .
-# or with compose (also works as a Dokploy/Portainer "compose from git" service)
-cd docker
-GAME_DIR=/srv/moon/game DATA_DIR=/srv/moon/data MOON_SERVER_PASSWORD=change-me docker compose up -d
+unzip moon-ds-docker.zip -d moon-ds
+cd moon-ds
+MOON_SERVER_PASSWORD=change-me docker compose up
 ```
 
-* `GAME_DIR` is mounted read-write (BepInEx writes its interop cache and logs there). `DATA_DIR` holds the world, backups and the Wine prefix. The container runs as UID 1000.
+* `GAME_DIR` is mounted read-write (BepInEx writes its interop cache and logs there). `DATA_DIR` holds the world, backups, SteamCMD login cache and the Wine prefix. The container runs as UID 1000.
 * UDP 27025 (game) and 27026 (query) are published. Every `MOON_*` setting can be passed as an environment variable.
+* The game itself is **never** in the image. The Moon Sweepers BepInEx Patcher from Nexus is not bundled; install it into `GAME_DIR` if the loader requires it on your game build.
 * `docker stop` sends SIGTERM, which `moon-ds` treats as `stop`: the world is saved and backed up first (`stop_grace_period: 150s`).
 * Console commands: `docker exec <container> /opt/moon/moon-ds send save` (`status`, `players`, `backup`, `say <text>`, `kick <steamid>`). On Docker Desktop bind mounts the runtime lock is not visible to `docker exec`, so `send` reports "not running" there; native Docker works.
 * When the game updates, copy the new game files over `GAME_DIR` (keep its `BepInEx/` folder) and restart: the Nexus patcher regenerates interop on the next start.

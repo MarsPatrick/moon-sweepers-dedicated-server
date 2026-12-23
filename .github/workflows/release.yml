@@ -141,9 +141,11 @@ jobs:
 
             Windows hosts: download **moon-ds-windows-x86_64.zip**, extract it, and run **moon-server.exe**.
 
-            Linux hosts: download **moon-ds-linux-x86_64.zip**. Linux needs Wine and Xvfb. AMP control-panel hosts use the included AMP template, which selects the package for the host operating system.
+            Docker/Podman hosts (no clone): download **moon-ds-docker.zip**, extract it, and run `docker compose up` (or `podman compose up`). The first start downloads SteamCMD, asks for a Steam account that owns Moon Sweepers, downloads the game and installs BepInEx + the server mod; it is then ready to host.
 
-            A prepared, owned copy of Moon Sweepers is required. The game, BepInEx and patcher are not bundled. Client and server share this release version. Each asset has a SHA-256 checksum. Read the included upgrade instructions before updating an existing world.
+            Linux hosts without Docker: download **moon-ds-linux-x86_64.zip**. Linux needs Wine and Xvfb. AMP control-panel hosts use the included AMP template, which selects the package for the host operating system.
+
+            A prepared, owned copy of Moon Sweepers is required. The game and the Nexus patcher are not bundled in the client ZIP. Client and server share this release version. Each asset has a SHA-256 checksum. Read the included upgrade instructions before updating an existing world.
           files: |
             release/moon-client.zip
             release/moon-client.zip.sha256
@@ -155,6 +157,8 @@ jobs:
             release/moon-ds-windows-x86_64.zip.sha256
             release/moon-ds-linux-x86_64.zip
             release/moon-ds-linux-x86_64.zip.sha256
+            release/moon-ds-docker.zip
+            release/moon-ds-docker.zip.sha256
 
       - name: Publish only after every asset is uploaded
         env:

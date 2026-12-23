@@ -26,6 +26,7 @@ GitHub Actions must be enabled for the repository. The workflow gives only its f
 | `MoonDedicated.dll` and `MoonLoaderCompatibility.dll` | Manual updates; install in plugins and patchers respectively |
 | `moon-ds-windows-x86_64.zip` | Windows hosts: moon-server.exe, advanced manager, DLL, AMP files and guides |
 | `moon-ds-linux-x86_64.zip` | Linux hosts: native manager/host entry, Windows DLL, AMP files and guides |
+| `moon-ds-docker.zip` | Docker/Podman hosts: prebuilt Linux server, mod DLLs, Steamworks redist, compose/Dockerfile and guides; first start downloads SteamCMD + the game |
 | Each asset's `.sha256` | SHA-256 checksum for that file |
 
 Versioned release pages retain old builds. The Latest badge uses GitHub's semantic-version ordering. AMP's expected server ZIP names remain stable; set its Release Repository to this repository's `owner/name` after creating it.

@@ -34,6 +34,22 @@ def checksum(path):
     path.with_name(path.name + ".sha256").write_text(f"{digest}  {path.name}\n", encoding="ascii")
 
 
+def package_docker(version, output):
+    files = [
+        (ROOT / "docker/Dockerfile.bundle", "Dockerfile"),
+        (ROOT / "docker/compose.bundle.yml", "compose.yml"),
+        (ROOT / "docker/entrypoint.sh", "entrypoint.sh"),
+        (ROOT / "target/release/moon-ds", "moon-ds"),
+        (ROOT / "mod/MoonDedicated.dll", "mod/MoonDedicated.dll"),
+        (ROOT / "mod/MoonLoaderCompatibility.dll", "mod/MoonLoaderCompatibility.dll"),
+    ]
+    files += [(ROOT / "docker/redist" / name, f"redist/{name}")
+              for name in ("steamclient64.dll", "tier0_s64.dll", "vstdlib_s64.dll")]
+    files += [(ROOT / name, name) for name in ("README.md", "LICENSE.md", "CREDITS.md", "server.properties.example")]
+    files += [(ROOT / "docs" / name, f"docs/{name}") for name in DOCS]
+    archive(output / "moon-ds-docker.zip", files, version)
+
+
 def package(platform, version, output):
     output.mkdir(parents=True, exist_ok=True)
     extension = ".exe" if platform == "windows" else ""
@@ -47,6 +63,8 @@ def package(platform, version, output):
     files += [(p, f"amp/{p.name}") for p in sorted((ROOT / "amp").iterdir()) if p.is_file()]
     files += [(ROOT / "scripts/install-client.ps1", "scripts/install-client.ps1")]
     archive(output / f"moon-ds-{platform}-x86_64.zip", files, version)
+    if platform == "linux":
+        package_docker(version, output)
     if platform == "windows":
         client_docs = "BepInEx/plugins/MoonDedicated/docs"
         archive(output / "moon-client.zip", [

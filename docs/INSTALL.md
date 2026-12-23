@@ -28,6 +28,10 @@ moon-ds serve --config server.properties
 * A localhost test needs no router forwarding. Other machines use your host's address and configured query port; allow the host application through the appropriate Windows firewall profile. Gameplay uses Steam networking; query UDP 27026 must reach the manager.
 * `moon-server.exe --config path/to/server.properties` starts a configured instance directly. The advanced `moon-ds serve` entry remains supported for AMP and automation.
 
+## Host with Docker or Podman (Linux)
+
+Download **moon-ds-docker.zip** from the release page, extract it and run `docker compose up` (or `podman compose up`) in the foreground. On first start the container downloads SteamCMD, asks for a Steam account that owns Moon Sweepers, downloads the game, installs BepInEx 6 IL2CPP + the mod into the game volume and starts serving. The login is cached in the data volume; later starts can use `-d`. `MOON_UPDATE_GAME=1` forces a SteamCMD game update, and `GAME_DIR`/`DATA_DIR` select bind mounts instead of named volumes. The game volume is writable because BepInEx writes its interop cache there.
+
 ## Host on Linux
 
 Install `wine` (64-bit) and `xvfb`. Then:

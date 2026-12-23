@@ -1,0 +1,35 @@
+# Release bundle compose: extract moon-ds-docker.zip, then run
+#   docker compose up        (first run: interactive Steam login + game download)
+#   podman compose up        (same with Podman)
+# Optional overrides in .env: STEAM_USER, GAME_DIR, DATA_DIR and any MOON_* setting.
+services:
+  moon-ds:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: moon-ds:local
+    restart: unless-stopped
+    stdin_open: true      # interactive first run (Steam password / Steam Guard)
+    tty: true
+    stop_grace_period: 150s
+    environment:
+      STEAM_USER: ${STEAM_USER:-}
+      MOON_UPDATE_GAME: ${MOON_UPDATE_GAME:-0}
+      MOON_SERVER_NAME: ${MOON_SERVER_NAME:-Moon Sweepers Dedicated Server}
+      MOON_SERVER_PASSWORD: ${MOON_SERVER_PASSWORD:-}
+      MOON_MAX_PLAYERS: ${MOON_MAX_PLAYERS:-8}
+      MOON_AUTOSAVE_MINUTES: ${MOON_AUTOSAVE_MINUTES:-10}
+      MOON_SERVER_FPS: ${MOON_SERVER_FPS:-30}
+      MOON_WORLD_MODE: ${MOON_WORLD_MODE:-normal}
+      MOON_WORLD_SIZE: ${MOON_WORLD_SIZE:-medium}
+      MOON_WORLD_DIFFICULTY: ${MOON_WORLD_DIFFICULTY:-standard}
+      MOON_WORLD_NAME: ${MOON_WORLD_NAME:-Dedicated server}
+    ports:
+      - "27025:27025/udp"
+      - "27026:27026/udp"
+    volumes:
+      - ${GAME_DIR:-moon-game}:/srv/moon/game
+      - ${DATA_DIR:-moon-data}:/srv/moon/data
+volumes:
+  moon-game:
+  moon-data:
