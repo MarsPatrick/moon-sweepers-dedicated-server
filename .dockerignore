@@ -3,3 +3,4 @@ target/
 mod/**/bin/
 mod/**/obj/
 mod/*.dll
+!mod/MoonSweepers.ModEngine.dll
