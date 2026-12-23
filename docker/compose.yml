@@ -3,7 +3,8 @@
 # instructions and asks for the Steam USERNAME; SteamCMD then asks for the
 # PASSWORD (not shown) and Steam Guard, and downloads SteamCMD + the game.
 # Optional: copy .env.example to .env to preset STEAM_USER, GAME_DIR, DATA_DIR
-# and MOON_* settings.
+# and MOON_* settings. DATA_DIR defaults to ./data next to this compose.yml
+# (world, backups, config); GAME_DIR defaults to the named volume moon-game.
 services:
   moon-ds:
     build:
@@ -31,7 +32,6 @@ services:
       - "27026:27026/udp"
     volumes:
       - ${GAME_DIR:-moon-game}:/srv/moon/game
-      - ${DATA_DIR:-moon-data}:/srv/moon/data
+      - ${DATA_DIR:-./data}:/srv/moon/data
 volumes:
   moon-game:
-  moon-data:

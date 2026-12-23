@@ -95,6 +95,7 @@ class Releases(unittest.TestCase):
                                          "mod/MoonDedicated.dll", "mod/MoonLoaderCompatibility.dll",
                                          "mod/MoonSweepers.ModEngine.dll",
                                          "redist/steamclient64.dll", "docs/INSTALL.md"} <= set(bundle.namelist()))
+                        self.assertIn("data/", bundle.namelist())
                         self.assertEqual(bundle.read("VERSION.txt"), b"0.1.57\n")
                     else:
                         self.assertIn("docs/INSTALL.md", bundle.namelist())

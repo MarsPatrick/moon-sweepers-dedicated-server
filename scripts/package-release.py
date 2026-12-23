@@ -10,7 +10,7 @@ BEPINEX_ZIP = "vendor/bepinex-6.0.0-be.793.zip"
 DOCS = ("INSTALL.md", "CONFIG.md", "HOW-IT-WORKS.md", "CLIENT.md", "RELEASES.md", "LOADER-COMPATIBILITY.md", "AUDIT-CLEANING-2026-11-14.md")
 
 
-def archive(path, files, version, version_path="VERSION.txt"):
+def archive(path, files, version, version_path="VERSION.txt", extra_dirs=()):
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
         # Explicit directory entries also let mod-manager installers identify
         # the loader folders without depending on archive-browser inference.
@@ -20,6 +20,10 @@ def archive(path, files, version, version_path="VERSION.txt"):
                               if str(parent) != "."})
         for directory in directories:
             bundle.writestr(directory, "")
+        for directory in extra_dirs:
+            info = zipfile.ZipInfo(directory)
+            info.external_attr = 0o40777 << 16
+            bundle.writestr(info, "")
         for source, target in files:
             bundle.write(source, target)
         bundle.writestr(version_path, version + "\n")
@@ -50,7 +54,9 @@ def package_docker(version, output):
               for name in ("steamclient64.dll", "tier0_s64.dll", "vstdlib_s64.dll")]
     files += [(ROOT / name, name) for name in ("README.md", "LICENSE.md", "CREDITS.md", "server.properties.example")]
     files += [(ROOT / "docs" / name, f"docs/{name}") for name in DOCS]
-    archive(output / "moon-ds-docker.zip", files, version)
+    # data/ is a world-writable bind folder so rootless Podman and Docker can
+    # both write to ./data without a manual chown; owners still keep backups.
+    archive(output / "moon-ds-docker.zip", files, version, extra_dirs=("data/",))
 
 
 def package(platform, version, output):

@@ -124,7 +124,7 @@ Download **moon-ds-docker.zip** from the release page, extract it, and run `dock
 3. downloads the game (app 5335510, Windows build) into the game volume;
 4. installs BepInEx 6 IL2CPP be.793, the server mod and the included patcher from the release, then starts the server.
 
-The first run must be in the foreground: the container prints what it needs and asks for your Steam username, then SteamCMD asks for your password (not shown) and Steam Guard if required. Later starts skip the download and can use `-d`. The container prints step-by-step login instructions. Copy `.env.example` to `.env` and set `STEAM_USER` to skip the username prompt, `MOON_UPDATE_GAME=1` to update the game through SteamCMD, and `GAME_DIR`/`DATA_DIR` to use bind mounts instead of named volumes. Every `MOON_*` setting can be passed as an environment variable.
+The first run must be in the foreground: the container prints what it needs and asks for your Steam username, then SteamCMD asks for your password (not shown) and Steam Guard if required. Later starts skip the download and can use `-d`. The container prints step-by-step login instructions. Copy `.env.example` to `.env` and set `STEAM_USER` to skip the username prompt, `MOON_UPDATE_GAME=1` to update the game through SteamCMD. Server data (world, backups, `server.properties`, SteamCMD login cache) lives in `./data` next to `compose.yml`, so you can back it up or edit `data/server.properties` directly; override `DATA_DIR` to move it. The game install uses the named volume `moon-game`; override `GAME_DIR` to use a host folder. Every `MOON_*` setting can be passed as an environment variable.
 
 ```sh
 unzip moon-ds-docker.zip -d moon-ds
@@ -132,7 +132,7 @@ cd moon-ds
 MOON_SERVER_PASSWORD=change-me docker compose up
 ```
 
-* `GAME_DIR` is mounted read-write (BepInEx writes its interop cache and logs there). `DATA_DIR` holds the world, backups, SteamCMD login cache and the Wine prefix. The container runs as UID 1000.
+* `GAME_DIR` is mounted read-write (BepInEx writes its interop cache and logs there). `DATA_DIR` defaults to the `./data` folder next to `compose.yml` and holds the world, backups, `server.properties`, SteamCMD login cache and the Wine prefix. Back up or edit it directly from the host. The container runs as UID 1000.
 * UDP 27025 (game) and 27026 (query) are published. Every `MOON_*` setting can be passed as an environment variable.
 * The game itself is **never** in the image. BepInEx and the Moon Sweepers patcher are downloaded/installed into `GAME_DIR` automatically on first start.
 * `docker stop` sends SIGTERM, which `moon-ds` treats as `stop`: the world is saved and backed up first (`stop_grace_period: 150s`).
