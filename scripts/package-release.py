@@ -2,7 +2,6 @@
 import argparse
 import hashlib
 import pathlib
-import shutil
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -77,9 +76,6 @@ def package(platform, version, output):
                 (ROOT / "LICENSE.md", f"{client_docs}/LICENSE.md"),
                 (ROOT / "CREDITS.md", f"{client_docs}/CREDITS.md")], version,
                 version_path=f"{client_docs}/VERSION.txt")
-        for payload in (mod, compatibility):
-            shutil.copy2(payload, output / payload.name)
-            checksum(output / payload.name)
 
 
 if __name__ == "__main__":

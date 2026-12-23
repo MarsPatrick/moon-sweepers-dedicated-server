@@ -17,7 +17,6 @@ Open this repository's [**Releases** page](https://github.com/MystifiedSky/moon-
 | Host on Linux with Docker or Podman (no clone) | **moon-ds-docker.zip** |
 | Host on Linux without Docker | **moon-ds-linux-x86_64.zip** |
 | Host through the AMP control panel | Use the template in `amp/`; AMP downloads the package for its host operating system |
-| Manually update an already prepared client | **MoonDedicated.dll** and **MoonLoaderCompatibility.dll** |
 
 For Vortex, import the client ZIP directly. For manual installation or hosting, extract the appropriate ZIP first. Each download has a matching `.sha256` checksum. Download release assets rather than GitHub's automatically generated **Source code** ZIPs. The main-branch release workflow builds the client and server packages together.
 
@@ -222,6 +221,6 @@ cargo build --release --locked
 .\scripts\package.ps1
 ```
 
-Every push to **main** runs the release workflow. It stamps one unique numeric version into the client and both server builds, runs checks, then publishes all three packages and checksums together as a GitHub Release. Failed builds publish no release. No manual tag or personal access token is needed for the normal workflow. See [release setup, numbering and first-push instructions](docs/RELEASES.md).
+Every push to **main** runs the release workflow. It stamps one unique numeric version into the client and both server builds, runs checks, then publishes all packages and checksums together as a GitHub Release. Failed builds publish no release. No manual tag or personal access token is needed for the normal workflow. See [release setup, numbering and first-push instructions](docs/RELEASES.md).
 
 Licence: [GPL-3.0](LICENSE.md). Acknowledgments: [CREDITS.md](CREDITS.md).

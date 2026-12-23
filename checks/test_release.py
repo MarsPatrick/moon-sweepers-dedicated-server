@@ -45,7 +45,10 @@ class Releases(unittest.TestCase):
                 path.write_text(name)
             for platform in ("windows", "linux"):
                 packer.package(platform, "0.1.57", root / "dist")
-            for name in ("moon-client.zip", "moon-ds-windows-x86_64.zip", "moon-ds-linux-x86_64.zip", "moon-ds-docker.zip"):
+            archives = ("moon-client.zip", "moon-ds-windows-x86_64.zip", "moon-ds-linux-x86_64.zip", "moon-ds-docker.zip")
+            self.assertEqual({p.name for p in (root / "dist").iterdir()},
+                             {name + suffix for name in archives for suffix in ("", ".sha256")})
+            for name in archives:
                 path = root / "dist" / name
                 with zipfile.ZipFile(path) as bundle:
                     self.assertFalse(any("craft" in p or p.startswith("server/") or "private" in p for p in bundle.namelist()))

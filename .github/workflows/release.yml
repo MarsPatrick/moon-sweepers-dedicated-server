@@ -149,10 +149,6 @@ jobs:
           files: |
             release/moon-client.zip
             release/moon-client.zip.sha256
-            release/MoonDedicated.dll
-            release/MoonDedicated.dll.sha256
-            release/MoonLoaderCompatibility.dll
-            release/MoonLoaderCompatibility.dll.sha256
             release/moon-ds-windows-x86_64.zip
             release/moon-ds-windows-x86_64.zip.sha256
             release/moon-ds-linux-x86_64.zip
