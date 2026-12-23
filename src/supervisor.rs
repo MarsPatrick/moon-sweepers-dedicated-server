@@ -57,6 +57,16 @@ impl Supervisor {
         (self.sink)(format!("[moon-ds] {}", state::console_field(msg.as_ref())));
     }
 
+    fn say_bepinex_tail(&self) {
+        let log = self.s.game_dir.join("BepInEx").join("LogOutput.log");
+        if let Ok(text) = std::fs::read_to_string(log) {
+            let lines: Vec<&str> = text.lines().collect();
+            for line in lines.iter().skip(lines.len().saturating_sub(25)) {
+                self.say(format!("[bepinex] {line}"));
+            }
+        }
+    }
+
     /// Where the world lives, as reported by the mod or guessed from the standard Unity location.
     pub fn save_dir(&self, st: Option<&HostState>) -> Option<PathBuf> {
         if let Some(st) = st {
@@ -226,6 +236,7 @@ impl Supervisor {
                 }
                 Outcome::Crashed(code) => {
                     self.say(format!("game exited unexpectedly (code {code})"));
+                    self.say_bepinex_tail();
                     if restarts < self.s.auto_restart && !stop.load(Ordering::SeqCst) {
                         restarts += 1;
                         self.say(format!("restarting ({restarts}/{})", self.s.auto_restart));

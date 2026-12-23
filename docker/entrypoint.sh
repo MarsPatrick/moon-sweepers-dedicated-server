@@ -10,6 +10,8 @@ GAME_DIR="${MOON_GAME_DIR:-/srv/moon/game}"
 DATA_DIR="${MOON_DATA_DIR:-/srv/moon/data}"
 REDIST_DIR="${MOON_STEAM_REDIST_DIR:-/opt/moon/redist}"
 STEAMCMD_DIR="${MOON_STEAMCMD_DIR:-$DATA_DIR/steamcmd}"
+BEPINEX_VERSION=be.793
+BEPINEX_MARKER="$GAME_DIR/BepInEx/.moon-bepinex-version"
 BEPINEX_URL="${MOON_BEPINEX_URL:-https://builds.bepinex.dev/projects/bepinex_be/793/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip}"
 APP_ID=5335510
 
@@ -62,12 +64,19 @@ download_game() {
 }
 
 ensure_bepinex() {
-    [ -d "$GAME_DIR/BepInEx/core" ] && return 0
-    say "descargando BepInEx 6 IL2CPP (be.793) ..."
+    if [ -d "$GAME_DIR/BepInEx/core" ] && [ "$(cat "$BEPINEX_MARKER" 2>/dev/null || true)" = "$BEPINEX_VERSION" ]; then
+        return 0
+    fi
+    if [ -d "$GAME_DIR/BepInEx" ] || [ -d "$GAME_DIR/dotnet" ]; then
+        say "actualizando BepInEx existente a $BEPINEX_VERSION ..."
+        rm -rf "$GAME_DIR/BepInEx" "$GAME_DIR/dotnet"
+    fi
+    say "descargando BepInEx 6 IL2CPP ($BEPINEX_VERSION) ..."
     tmp="$DATA_DIR/bepinex.zip"
     curl --retry 3 -fsSL "$BEPINEX_URL" -o "$tmp"
     unzip -q -o "$tmp" -d "$GAME_DIR"
     rm -f "$tmp"
+    printf '%s\n' "$BEPINEX_VERSION" > "$BEPINEX_MARKER"
 }
 
 bootstrap_game() {
