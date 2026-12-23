@@ -1,6 +1,9 @@
 # Local test / Dokploy compose for the Moon Sweepers dedicated server.
-# First run downloads SteamCMD + the game (asks for a Steam account with Moon Sweepers).
-# Optional: GAME_DIR/DATA_DIR bind mounts (default named volumes), STEAM_USER and MOON_* settings.
+# First run in the foreground (`podman compose up` / `docker compose up`) prints
+# instructions and asks for the Steam USERNAME; SteamCMD then asks for the
+# PASSWORD (not shown) and Steam Guard, and downloads SteamCMD + the game.
+# Optional: copy .env.example to .env to preset STEAM_USER, GAME_DIR, DATA_DIR
+# and MOON_* settings.
 services:
   moon-ds:
     build:

@@ -35,14 +35,19 @@ class Releases(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = pathlib.Path(folder)
             packer.ROOT = root
-            files = ["target/release/moon-ds.exe", "target/release/moon-server.exe", "target/release/moon-ds", "target/release/moon-server", "mod/MoonDedicated.dll", "mod/MoonLoaderCompatibility.dll", "mod/MoonSweepers.ModEngine.dll", "scripts/install-client.ps1", "README.md", "LICENSE.md", "CREDITS.md", "server.properties.example", "amp/template.json"]
+            files = ["target/release/moon-ds.exe", "target/release/moon-server.exe", "target/release/moon-ds", "target/release/moon-server", "mod/MoonDedicated.dll", "mod/MoonLoaderCompatibility.dll", "mod/MoonSweepers.ModEngine.dll", "scripts/install-client.ps1", "README.md", "LICENSE.md", "CREDITS.md", "vendor/BepInEx-LICENSE", "server.properties.example", "amp/template.json"]
             files += [f"docs/{name}" for name in packer.DOCS]
-            files += ["docker/Dockerfile.bundle", "docker/compose.bundle.yml", "docker/entrypoint.sh", "docker/redist/steamclient64.dll", "docker/redist/tier0_s64.dll", "docker/redist/vstdlib_s64.dll"]
+            files += ["docker/Dockerfile.bundle", "docker/compose.bundle.yml", "docker/.env.example", "docker/entrypoint.sh", "docker/redist/steamclient64.dll", "docker/redist/tier0_s64.dll", "docker/redist/vstdlib_s64.dll"]
             files += ["craft.json", "agent-session.jsonl", "server/game/MoonSweepers.exe", "server/data/world/private.moon", "docs/AUDIT-private.md"]
             for name in files:
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(name)
+            bepinex_files = ("winhttp.dll", "doorstop_config.ini", ".doorstop_version",
+                             "BepInEx/core/BepInEx.Core.dll", "dotnet/System.Console.dll")
+            with zipfile.ZipFile(root / "vendor/bepinex-6.0.0-be.793.zip", "w") as bepinex:
+                for name in bepinex_files:
+                    bepinex.writestr(name, f"bepinex:{name}")
             for platform in ("windows", "linux"):
                 packer.package(platform, "0.1.57", root / "dist")
             archives = ("moon-client.zip", "moon-ds-windows-x86_64.zip", "moon-ds-linux-x86_64.zip", "moon-ds-docker.zip")
@@ -58,15 +63,19 @@ class Releases(unittest.TestCase):
                             "BepInEx/plugins/MoonDedicated/MoonDedicated.dll",
                             "BepInEx/patchers/MoonDedicated/MoonLoaderCompatibility.dll",
                             "BepInEx/patchers/MoonSweepers.ModEngine/MoonSweepers.ModEngine.dll",
-                            *(f"BepInEx/plugins/MoonDedicated/docs/{n}" for n in ("README.md", "LICENSE.md", "CREDITS.md", "VERSION.txt")),
+                            *(f"BepInEx/plugins/MoonDedicated/docs/{n}" for n in ("README.md", "LICENSE.md", "CREDITS.md", "BepInEx-LICENSE.txt", "VERSION.txt")),
+                            *bepinex_files,
                         }
                         self.assertEqual({n for n in bundle.namelist() if not n.endswith("/")}, expected)
                         self.assertEqual(bundle.read("BepInEx/plugins/MoonDedicated/docs/VERSION.txt"), b"0.1.57\n")
                         self.assertIn("BepInEx/plugins/", bundle.namelist())
                         self.assertIn("BepInEx/patchers/", bundle.namelist())
+                        self.assertIn("BepInEx/core/", bundle.namelist())
                         self.assertEqual(bundle.read("BepInEx/plugins/MoonDedicated/MoonDedicated.dll"), (root / "mod/MoonDedicated.dll").read_bytes())
                         self.assertEqual(bundle.read("BepInEx/patchers/MoonDedicated/MoonLoaderCompatibility.dll"), (root / "mod/MoonLoaderCompatibility.dll").read_bytes())
                         self.assertEqual(bundle.read("BepInEx/patchers/MoonSweepers.ModEngine/MoonSweepers.ModEngine.dll"), (root / "mod/MoonSweepers.ModEngine.dll").read_bytes())
+                        self.assertEqual(bundle.read("BepInEx/core/BepInEx.Core.dll"), b"bepinex:BepInEx/core/BepInEx.Core.dll")
+                        self.assertEqual(bundle.read("winhttp.dll"), b"bepinex:winhttp.dll")
                         module("verify-client-package").verify(path, "0.1.57", root)
                         # A layout regression must be rejected even with a valid ZIP/checksum.
                         bad = root / "dist/wrong-client.zip"
@@ -82,7 +91,7 @@ class Releases(unittest.TestCase):
                             module("verify-client-package").verify(bad, "0.1.57", root)
 
                     elif name == "moon-ds-docker.zip":
-                        self.assertTrue({"Dockerfile", "compose.yml", "entrypoint.sh", "moon-ds",
+                        self.assertTrue({"Dockerfile", "compose.yml", ".env.example", "entrypoint.sh", "moon-ds",
                                          "mod/MoonDedicated.dll", "mod/MoonLoaderCompatibility.dll",
                                          "mod/MoonSweepers.ModEngine.dll",
                                          "redist/steamclient64.dll", "docs/INSTALL.md"} <= set(bundle.namelist()))

@@ -32,15 +32,23 @@ download_game() {
     fi
     if [ -z "${STEAM_USER:-}" ]; then
         if [ ! -t 0 ]; then
-            say "falta STEAM_USER y no hay terminal interactiva. Corre 'docker compose up' (o 'podman compose up') en primer plano la primera vez."
+            say "falta STEAM_USER y no hay terminal interactiva."
+            say "Primera vez: corre 'podman compose up' (o 'docker compose up') en primer plano, o defini STEAM_USER en .env"
             exit 2
         fi
-        printf 'Cuenta de Steam con Moon Sweepers: ' >&2
+        say "=== LOGIN DE STEAM (primera vez) ==="
+        say "Paso 1: escribi el USUARIO de Steam (cuenta que tiene Moon Sweepers) y presiona Enter."
+        say "Paso 2: SteamCMD va a pedir la CONTRASENA; escribila y presiona Enter (no se muestra en pantalla)."
+        say "Paso 3: si aparece, escribi el codigo de Steam Guard y presiona Enter."
+        printf 'Usuario de Steam: ' >&2
         IFS= read -r STEAM_USER
+    else
+        say "Usando cuenta de Steam configurada: $STEAM_USER"
     fi
     [ -n "$STEAM_USER" ] || { say "cuenta de Steam vacia"; exit 2; }
     printf '%s\n' "$STEAM_USER" > "$DATA_DIR/steam_user"
-    say "SteamCMD: inicia sesion como $STEAM_USER (pedira contrasena y Steam Guard si hace falta)"
+    say "=== INICIANDO SESION EN STEAMCMD ==="
+    say "Si SteamCMD pide contrasena o Steam Guard, escribilo en esta terminal y presiona Enter (la contrasena no se muestra)."
     HOME="$DATA_DIR/home" "$STEAMCMD_DIR/steamcmd.sh" \
         +@sSteamCmdForcePlatformType windows \
         +force_install_dir "$GAME_DIR" \

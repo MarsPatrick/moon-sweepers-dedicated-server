@@ -2,9 +2,11 @@
 import argparse
 import hashlib
 import pathlib
+import tempfile
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+BEPINEX_ZIP = "vendor/bepinex-6.0.0-be.793.zip"
 DOCS = ("INSTALL.md", "CONFIG.md", "HOW-IT-WORKS.md", "CLIENT.md", "RELEASES.md", "LOADER-COMPATIBILITY.md", "AUDIT-CLEANING-2026-11-14.md")
 
 
@@ -37,6 +39,7 @@ def package_docker(version, output):
     files = [
         (ROOT / "docker/Dockerfile.bundle", "Dockerfile"),
         (ROOT / "docker/compose.bundle.yml", "compose.yml"),
+        (ROOT / "docker/.env.example", ".env.example"),
         (ROOT / "docker/entrypoint.sh", "entrypoint.sh"),
         (ROOT / "target/release/moon-ds", "moon-ds"),
         (ROOT / "mod/MoonDedicated.dll", "mod/MoonDedicated.dll"),
@@ -68,14 +71,30 @@ def package(platform, version, output):
         package_docker(version, output)
     if platform == "windows":
         client_docs = "BepInEx/plugins/MoonDedicated/docs"
-        archive(output / "moon-client.zip", [
+        with tempfile.TemporaryDirectory() as tmp:
+            bepinex_root = pathlib.Path(tmp)
+            client_files = [
                 (mod, "BepInEx/plugins/MoonDedicated/MoonDedicated.dll"),
                 (compatibility, "BepInEx/patchers/MoonDedicated/MoonLoaderCompatibility.dll"),
                 (patcher, "BepInEx/patchers/MoonSweepers.ModEngine/MoonSweepers.ModEngine.dll"),
                 (ROOT / "docs/CLIENT.md", f"{client_docs}/README.md"),
                 (ROOT / "LICENSE.md", f"{client_docs}/LICENSE.md"),
-                (ROOT / "CREDITS.md", f"{client_docs}/CREDITS.md")], version,
-                version_path=f"{client_docs}/VERSION.txt")
+                (ROOT / "CREDITS.md", f"{client_docs}/CREDITS.md"),
+                (ROOT / "vendor/BepInEx-LICENSE", f"{client_docs}/BepInEx-LICENSE.txt"),
+            ]
+            with zipfile.ZipFile(ROOT / BEPINEX_ZIP) as bepinex:
+                for info in bepinex.infolist():
+                    if info.is_dir():
+                        continue
+                    target = pathlib.PurePosixPath(info.filename)
+                    if target.is_absolute() or ".." in target.parts:
+                        raise ValueError(f"Unsafe BepInEx path: {info.filename}")
+                    dest = bepinex_root.joinpath(*target.parts)
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_bytes(bepinex.read(info))
+                    client_files.append((dest, info.filename))
+            archive(output / "moon-client.zip", client_files, version,
+                    version_path=f"{client_docs}/VERSION.txt")
 
 
 if __name__ == "__main__":

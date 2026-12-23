@@ -137,15 +137,15 @@ jobs:
           body: |
             Built from main commit ${{ github.sha }} after automated checks passed. Supported game version: **Moon Sweepers 1.1.2** (Unity 6000.6, IL2CPP metadata v108). Client and server must both be on this release.
 
-            Players: download **moon-client.zip**, install through Vortex with the Moon Sweepers extension, or merge its BepInEx folder into your game folder. Only BepInEx 6 IL2CPP is required separately; the client and server mods and the Moon Sweepers patcher are included. Choose JOIN SERVER in the game.
+            Players: download **moon-client.zip**, install through Vortex with the Moon Sweepers extension, or extract it into your Moon Sweepers game folder. It includes BepInEx 6 IL2CPP be.793, the client and server mods and the Moon Sweepers patcher; only your own game is needed. Choose JOIN SERVER in the game.
 
             Windows hosts: download **moon-ds-windows-x86_64.zip**, extract it, and run **moon-server.exe**.
 
-            Docker/Podman hosts (no clone): download **moon-ds-docker.zip**, extract it, and run `docker compose up` (or `podman compose up`). The first start downloads SteamCMD, asks for a Steam account that owns Moon Sweepers, downloads the game and installs BepInEx + the server mod + the patcher; it is then ready to host.
+            Docker/Podman hosts (no clone): download **moon-ds-docker.zip**, extract it, and run `docker compose up` (or `podman compose up`). The first start runs in the foreground, prints instructions, asks for your Steam username, then SteamCMD asks for the password (not shown) and Steam Guard if required; it downloads SteamCMD and the game and installs BepInEx be.793 + the server mod + the patcher. Then it is ready to host.
 
             Linux hosts without Docker: download **moon-ds-linux-x86_64.zip**. Linux needs Wine and Xvfb. AMP control-panel hosts use the included AMP template, which selects the package for the host operating system.
 
-            An owned copy of Moon Sweepers is required. Game files and BepInEx are not bundled. Client and server share this release version. Each asset has a SHA-256 checksum. Read the included upgrade instructions before updating an existing world.
+            An owned copy of Moon Sweepers is required. Game files are not bundled. Client and server share this release version. Each asset has a SHA-256 checksum. Read the included upgrade instructions before updating an existing world.
           files: |
             release/moon-client.zip
             release/moon-client.zip.sha256

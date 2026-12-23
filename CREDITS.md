@@ -8,8 +8,8 @@ Development and runtime testing use private, Git-ignored copies of the installed
 At run time the tools read or copy your own installed copy (`moon-ds import`, `moon-ds serve`); that private copy must not be shared.
 
 ## Other work
-* BepInEx (LGPL-2.1) and Il2CppInterop, MonoMod — referenced at build time by the mod; not redistributed here.
-* Mono.Cecil — referenced by the loader compatibility patcher to repair malformed generated metadata; supplied by the user's BepInEx installation. The compatibility patcher uses Il2CppInterop's documented source behavior for its exported metadata initialization entry; it does not bundle a modified loader or generated game assemblies.
+* BepInEx 6.0.0-be.793 (LGPL-2.1), including its bundled .NET runtime and Il2CppInterop/MonoMod components, is redistributed unmodified in `moon-client.zip` so the client only needs the game. Licence text: `BepInEx-LICENSE.txt` in the client ZIP (`vendor/BepInEx-LICENSE` in the source tree).
+* Mono.Cecil — referenced by the loader compatibility patcher to repair malformed generated metadata; included with the bundled BepInEx installation. The compatibility patcher uses Il2CppInterop's documented source behavior for its exported metadata initialization entry; it does not bundle a modified loader or generated game assemblies.
 * Rust crates: macroquad, serde, serde_json, zip, ctrlc, windows-sys (MIT/Apache-2.0).
 * Moon Sweepers ModEngine patcher (`MoonSweepers.ModEngine.dll`) by **boverson777**, distributed from the release package with its unmodified DLL; see the [Moon Sweepers BepInEx Patcher](https://www.nexusmods.com/moonsweepers/mods/9).
 * AMP template format: CubeCoders/AMPTemplates (reference only).

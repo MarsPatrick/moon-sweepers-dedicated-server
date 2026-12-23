@@ -5,14 +5,14 @@ You need a copy of Moon Sweepers 1.1.2 that you own. The server runs **a copy of
 ## 0. Prepare a game folder with the mod (once)
 
 1. Make a copy of your `Moon Sweepers` folder (or use the Steam one on the host).
-2. Install **BepInEx 6 (IL2CPP, Windows x64)** into that folder, following its instructions. Start the game once so BepInEx creates its `interop` folder, then close it.
-3. Put `MoonDedicated.dll` in `BepInEx/plugins/MoonDedicated/`, `MoonLoaderCompatibility.dll` in `BepInEx/patchers/MoonDedicated/`, and `MoonSweepers.ModEngine.dll` (the Moon Sweepers patcher, included in the release) in `BepInEx/patchers/MoonSweepers.ModEngine/`. The game's **JOIN SERVER** button opens the browser inside the mod; no companion executable is required for players. (`moon-ds prepare`/`serve` installs all three DLLs for hosts.)
+2. Extract `moon-client.zip` into that copy, merging or overwriting files. It already contains **BepInEx 6 IL2CPP be.793** (`BepInEx/`, `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version`) and all three DLLs. Start the game once so BepInEx creates its `interop` folder, then close it.
+3. Confirm `MoonDedicated.dll` in `BepInEx/plugins/MoonDedicated/`, `MoonLoaderCompatibility.dll` in `BepInEx/patchers/MoonDedicated/`, and `MoonSweepers.ModEngine.dll` (the Moon Sweepers patcher, included) in `BepInEx/patchers/MoonSweepers.ModEngine/`. The game's **JOIN SERVER** button opens the browser inside the mod; no companion executable is required for players. (`moon-ds prepare`/`serve` installs all three DLLs for hosts.)
 
 `moon-ds check` tells you what is missing.
 
 ## Host on Windows
 
-For a simple local test, extract the kit into a writable folder and run **moon-server.exe**. Keep its `mod/` folder beside it. On first run it detects your installed game (or asks for its folder) and copies it into `server/game`. That source game must already have BepInEx installed; the kit installs the mods and the included Moon Sweepers patcher. The server gets `server/server.properties`, `server/data/world` and `server/data/backups`. Later runs reuse those files. Wait for `[moon-ds] READY`, then join **127.0.0.1:27026** through the game's JOIN SERVER menu. Type `stop` in the host console to save, back up and exit. Closing the console forcibly is not a graceful stop.
+For a simple local test, extract the kit into a writable folder and run **moon-server.exe**. Keep its `mod/` folder beside it. On first run it detects your installed game (or asks for its folder) and copies it into `server/game`. That source game must already have BepInEx installed (the step 0 prepared copy or a folder with `moon-client.zip` extracted); the kit installs the mods and the included Moon Sweepers patcher. The server gets `server/server.properties`, `server/data/world` and `server/data/backups`. Later runs reuse those files. Wait for `[moon-ds] READY`, then join **127.0.0.1:27026** through the game's JOIN SERVER menu. Type `stop` in the host console to save, back up and exit. Closing the console forcibly is not a graceful stop.
 
 Your client and server can run together on the same Windows account. **Each server uses `<MOON_DATA_DIR>/world/MoonSessions/slot-normal-N`**, and never loads your personal Unity slot automatically. Different data directories give different worlds. A shared lock prevents concurrent access to the same server storage, including restore and offline backup. To migrate an older world, stop its old host, make a backup, then restore that backup with this server's configuration; old client/default Unity saves are not moved or overwritten automatically.
 
@@ -30,7 +30,7 @@ moon-ds serve --config server.properties
 
 ## Host with Docker or Podman (Linux)
 
-Download **moon-ds-docker.zip** from the release page, extract it and run `docker compose up` (or `podman compose up`) in the foreground. On first start the container downloads SteamCMD, asks for a Steam account that owns Moon Sweepers, downloads the game, installs BepInEx 6 IL2CPP + the mod + the included patcher into the game volume and starts serving. The login is cached in the data volume; later starts can use `-d`. `MOON_UPDATE_GAME=1` forces a SteamCMD game update, and `GAME_DIR`/`DATA_DIR` select bind mounts instead of named volumes. The game volume is writable because BepInEx writes its interop cache there.
+Download **moon-ds-docker.zip** from the release page, extract it and run `docker compose up` (or `podman compose up`) in the foreground. On first start the container downloads SteamCMD, prints instructions and asks for the **Steam username**, then SteamCMD asks for the **password** (not shown) and **Steam Guard** if required. It then downloads the game, installs BepInEx 6 IL2CPP be.793 + the mod + the included patcher into the game volume and starts serving. The login is cached in the data volume; later starts can use `-d`. Copy `.env.example` to `.env` to set `STEAM_USER` and other options in advance (`STEAM_USER` skips the username prompt). `MOON_UPDATE_GAME=1` forces a SteamCMD game update, and `GAME_DIR`/`DATA_DIR` select bind mounts instead of named volumes. The game volume is writable because BepInEx writes its interop cache there.
 
 ## Host on Linux
 
@@ -58,7 +58,7 @@ Console commands (type them, or use `moon-ds send <cmd>` from another shell): `h
 
 ## Player
 
-1. Install BepInEx and extract the included patcher + mods into your own game folder (step 0 or `moon-client.zip`).
+1. Extract `moon-client.zip` into your own game folder (it includes BepInEx be.793, the patcher and mods; only the game is needed), or use the step 0 prepared copy.
 2. Start Moon Sweepers and choose the new **JOIN SERVER** menu row (below Quit Game). It opens the dedicated server browser **inside the game**. Choose **Add Server**, give it a label, and enter an address like `play.example.com:27026`. Save the entry, wait for its details, then choose **Join Server**. Enter the password if requested; leave the game at its main menu while it connects. The address comes from the server's host, and `27026` is the default **query** port. The existing **JOIN GAME** entry continues to use the game's original Steam lobby flow.
 3. You can optionally run `moon-ds` directly as a separate browser. Favourite (`*`) and rename servers as you like; the list is saved in `%APPDATA%\MoonDS\servers.json` (`~/.config/moon-ds/` on Linux). The in-game browser reads the same saved-list file. The standalone browser remains optional. Linux/Wine client UI acceptance is not yet tested.
 4. If the server needs mods you do not have, you get a notice listing them and cannot join until you install them. Start the game once with the mod so the browser knows what you have installed.

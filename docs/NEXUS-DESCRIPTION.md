@@ -10,7 +10,7 @@ This client mod adds **JOIN SERVER** to the main menu and provides connection co
 
 Dedicated servers maintain their own world saves and can stay online independently of any player's game.
 
-This download contains the **client mod**. Server software, hosting instructions and source code are available on [GitHub](https://github.com/MystifiedSky/moon-sweepers-dedicated-server). The server kit also includes a template for hosting through the AMP control panel.
+This download contains the **client package**: BepInEx 6 IL2CPP be.793, the client mod, the loader compatibility patcher and the Moon Sweepers patcher. Only your own copy of Moon Sweepers is needed. Server software, hosting instructions and source code are available on [GitHub](https://github.com/MystifiedSky/moon-sweepers-dedicated-server). The server kit also includes a template for hosting through the AMP control panel.
 
 Designed for **Moon Sweepers 1.1.2 on Windows x64**. Use matching client and server releases.
 
@@ -19,24 +19,25 @@ Designed for **Moon Sweepers 1.1.2 on Windows x64**. Use matching client and ser
 ### With Vortex
 
 1. Install Vortex and the [Moon Sweepers Vortex Extension](https://www.nexusmods.com/site/mods/2517), then select Moon Sweepers as a managed game. Restart Vortex if the extension requests it.
-2. Install **BepInEx 6 Unity IL2CPP Windows x64**, following its instructions. Start the game once to finish loader setup, then close it.
-3. Download this mod using **Mod Manager Download**, or use Vortex's **Install From File** to select `moon-client.zip`. Keep the ZIP intact when importing it into Vortex.
-4. Enable the mod and **Deploy Mods**. The ZIP installs the client plugin, compatibility patcher and Moon Sweepers patcher into their respective BepInEx folders; no PowerShell script is needed.
-5. Start Steam and Moon Sweepers. Select **JOIN SERVER**, below **QUIT GAME**.
+2. Download this mod using **Mod Manager Download**, or use Vortex's **Install From File** to select `moon-client.zip`. Keep the ZIP intact when importing it into Vortex; it already contains BepInEx be.793.
+3. Enable the mod and **Deploy Mods**. The ZIP installs BepInEx, the client plugin, compatibility patcher and Moon Sweepers patcher into their respective folders; no PowerShell script is needed.
+4. Start Steam and Moon Sweepers. Select **JOIN SERVER**, below **QUIT GAME**.
 
 ### Manually
 
-1. Install BepInEx 6 Unity IL2CPP Windows x64, start the game once, then close it.
-2. Extract `moon-client.zip` and copy its `BepInEx` folder into your own Moon Sweepers game folder, merging folders when prompted.
-3. Confirm that the DLLs are in these locations relative to your game folder:
+1. Extract `moon-client.zip` and copy its `BepInEx` folder (plus `winhttp.dll`, `doorstop_config.ini` and `.doorstop_version`) into your own Moon Sweepers game folder, merging or overwriting files when prompted. It already contains BepInEx be.793 and all three DLLs.
+2. Confirm that the files are in these locations relative to your game folder:
 
    ```text
+   winhttp.dll
+   doorstop_config.ini
+   BepInEx/core/BepInEx.Core.dll
    BepInEx/plugins/MoonDedicated/MoonDedicated.dll
    BepInEx/patchers/MoonDedicated/MoonLoaderCompatibility.dll
    BepInEx/patchers/MoonSweepers.ModEngine/MoonSweepers.ModEngine.dll
    ```
 
-4. Start Steam and the game, then select **JOIN SERVER**.
+3. Start Steam and the game, then select **JOIN SERVER**.
 
 When upgrading, close the game first and keep only one active copy of each included DLL. Remove older manual copies of these DLLs from other locations before switching to Vortex.
 
@@ -58,15 +59,13 @@ The host supplies the server address; the browser does not provide an automatic 
 
 ## Requirements
 
-- An owned Steam copy of **Moon Sweepers 1.1.2** on **Windows x64**.
+- An owned Steam copy of **Moon Sweepers 1.1.2** on **Windows x64**. The game is the only separate requirement.
 - **Steam running and online** when joining a server.
-- **BepInEx 6, Unity IL2CPP, Windows x64**. Use the build specified by the [Moon Sweepers BepInEx Patcher](https://www.nexusmods.com/moonsweepers/mods/9); Mono and CoreCLR loader packages are not interchangeable with the IL2CPP package.
-- The Moon Sweepers patcher (`MoonSweepers.ModEngine.dll`) and loader compatibility patcher are included in this ZIP.
-- Both included DLLs: `MoonDedicated.dll` and `MoonLoaderCompatibility.dll`.
+- **BepInEx 6 IL2CPP be.793**, `MoonDedicated.dll`, `MoonLoaderCompatibility.dll` and the Moon Sweepers patcher (`MoonSweepers.ModEngine.dll`) are included in this ZIP.
 - A compatible dedicated server, its address/query port, and its password if required. Use matching client/server releases and install any additional mods required by the host.
 - **For Vortex installation only:** [Vortex](https://www.nexusmods.com/about/vortex/) and the [Moon Sweepers Vortex Extension](https://www.nexusmods.com/site/mods/2517). Vortex is optional for manual installation.
 
-The game and BepInEx are separate requirements; the patcher and mods are bundled in the client ZIP. Vortex is only needed for Vortex installation.
+BepInEx, the patcher and mods are bundled in the client ZIP; only the game is separate. Vortex is only needed for Vortex installation.
 
 ## Shout outs
 

@@ -1,7 +1,10 @@
-# Release bundle compose: extract moon-ds-docker.zip, then run
-#   docker compose up        (first run: interactive Steam login + game download)
-#   podman compose up        (same with Podman)
-# Optional overrides in .env: STEAM_USER, GAME_DIR, DATA_DIR and any MOON_* setting.
+# Release bundle compose: extract moon-ds-docker.zip, then run in the foreground:
+#   podman compose up        (or: docker compose up)
+# First run prints instructions and asks for your Steam USERNAME, then SteamCMD
+# asks for your PASSWORD (not shown) and Steam Guard if required. It downloads
+# SteamCMD + Moon Sweepers and installs BepInEx and the server mod.
+# Optional: copy .env.example to .env to preset STEAM_USER, password, GAME_DIR,
+# DATA_DIR and any MOON_* setting. Later runs can use `up -d`.
 services:
   moon-ds:
     build:

@@ -4,7 +4,7 @@ An unofficial dedicated server for **Moon Sweepers 1.1.2**, with a server browse
 
 ![JOIN SERVER in the main menu](docs/images/main-menu-join-server.jpg)
 
-You must own Moon Sweepers. Game files and BepInEx are **not bundled**; the Moon Sweepers patcher and mods are included. This project is not affiliated with the game's developers or Valve.
+You must own Moon Sweepers. Game files are **not bundled**; BepInEx 6 IL2CPP be.793, the Moon Sweepers patcher and mods are included. This project is not affiliated with the game's developers or Valve.
 
 ## Choose a download
 
@@ -22,38 +22,38 @@ For Vortex, import the client ZIP directly. For manual installation or hosting, 
 
 ## Client requirements
 
-- An owned Steam copy of **Moon Sweepers 1.1.2** on **Windows x64**.
+- An owned Steam copy of **Moon Sweepers 1.1.2** on **Windows x64**. The game is the only separate requirement.
 - **Steam running and online** when joining a server.
-- **BepInEx 6, Unity IL2CPP, Windows x64**. Use the build specified by the [Moon Sweepers BepInEx Patcher](https://www.nexusmods.com/moonsweepers/mods/9); Mono and CoreCLR loader packages are not interchangeable with the IL2CPP package.
-- All three included DLLs: `MoonDedicated.dll`, `MoonLoaderCompatibility.dll` and `MoonSweepers.ModEngine.dll` (the Moon Sweepers patcher).
+- **moon-client.zip** includes **BepInEx 6 IL2CPP be.793**, the Moon Sweepers patcher (`MoonSweepers.ModEngine.dll`), `MoonDedicated.dll` and `MoonLoaderCompatibility.dll`. No separate BepInEx download is needed.
 - A compatible dedicated server, its address/query port, and its password if required. Use matching client/server releases and install any additional mods required by the host.
 - **For Vortex installation only:** [Vortex](https://www.nexusmods.com/about/vortex/) and the [Moon Sweepers Vortex Extension](https://www.nexusmods.com/site/mods/2517). Vortex is optional for manual installation.
 
-The game and BepInEx are separate requirements; the patcher and mods are bundled in the client ZIP. Vortex is only needed for Vortex installation.
+BepInEx, the patcher and mods are bundled in the client ZIP; only the game is separate. Vortex is only needed for Vortex installation.
 
 ## Join a server
 
 ### With Vortex
 
 1. Install Vortex and the [Moon Sweepers Vortex Extension](https://www.nexusmods.com/site/mods/2517), then select Moon Sweepers as a managed game. Restart Vortex if the extension requests it.
-2. Install **BepInEx 6 Unity IL2CPP Windows x64**, following its instructions. Start the game once to finish loader setup, then close it.
-3. Download this mod using **Mod Manager Download**, or use Vortex's **Install From File** to select `moon-client.zip`. Keep the ZIP intact when importing it into Vortex.
-4. Enable the mod and **Deploy Mods**. The ZIP installs the client plugin, compatibility patcher and Moon Sweepers patcher into their respective BepInEx folders; no PowerShell script is needed.
-5. Start Steam and Moon Sweepers. Select **JOIN SERVER**, below **QUIT GAME**.
+2. Download this mod using **Mod Manager Download**, or use Vortex's **Install From File** to select `moon-client.zip`. Keep the ZIP intact when importing it into Vortex; it already contains BepInEx be.793.
+3. Enable the mod and **Deploy Mods**. The ZIP installs BepInEx, the client plugin, compatibility patcher and Moon Sweepers patcher into their respective folders; no PowerShell script is needed.
+4. Start Steam and Moon Sweepers. Select **JOIN SERVER**, below **QUIT GAME**.
 
 ### Manually
 
-1. Install BepInEx 6 Unity IL2CPP Windows x64, start the game once, then close it.
-2. Extract `moon-client.zip` and copy its `BepInEx` folder into your own Moon Sweepers game folder, merging folders when prompted.
-3. Confirm that the DLLs are in these locations relative to your game folder:
+1. Extract `moon-client.zip` and copy its `BepInEx` folder (plus `winhttp.dll`, `doorstop_config.ini` and `.doorstop_version`) into your own Moon Sweepers game folder, merging or overwriting files when prompted. It already contains BepInEx be.793 and all three DLLs.
+2. Confirm that the files are in these locations relative to your game folder:
 
    ```text
+   winhttp.dll
+   doorstop_config.ini
+   BepInEx/core/BepInEx.Core.dll
    BepInEx/plugins/MoonDedicated/MoonDedicated.dll
    BepInEx/patchers/MoonDedicated/MoonLoaderCompatibility.dll
    BepInEx/patchers/MoonSweepers.ModEngine/MoonSweepers.ModEngine.dll
    ```
 
-4. Start Steam and the game, then select **JOIN SERVER**.
+3. Start Steam and the game, then select **JOIN SERVER**.
 
 When upgrading, close the game first and keep only one active copy of each included DLL. Remove older manual copies of these DLLs from other locations before switching to Vortex.
 
@@ -71,7 +71,7 @@ For the client ZIP's instructions, see [the client guide](docs/CLIENT.md). The [
 
 ## Host on your Windows PC
 
-1. Prepare your installed game with BepInEx and the patcher as above. Keep Steam running for local testing.
+1. Prepare your installed game by extracting `moon-client.zip` into it (BepInEx be.793, patcher and mods included). Keep Steam running for local testing.
 2. Extract the Windows server package into a writable folder of your choice. Keep the executable, `mod` and other extracted folders together.
 3. Run **moon-server.exe**. On first run it finds your installed game, or asks for its folder, then creates a separate server copy. Later runs reuse the same world and settings.
 4. Wait for **[moon-ds] READY** in the console. In your game, join **127.0.0.1:27026**.
@@ -97,7 +97,7 @@ The `amp/` folder contains an **AMP Generic-module template** for hosting and ma
 
 1. Import the template files from `amp/` into AMP and create a **Moon Sweepers (Dedicated)** instance.
 2. Set **Release Repository** to this project's GitHub `owner/repository`, where the release packages are published.
-3. In the instance's installation settings, select a prepared game folder containing BepInEx and the required patcher.
+3. In the instance's installation settings, select a prepared game folder (extract `moon-client.zip` into a game copy so it has BepInEx and the included patcher).
 4. **Update** the instance, then **Start** it. Wait for **[moon-ds] READY** in the AMP console.
 5. Use AMP to manage server settings, start/stop, console commands and scheduled saves/backups.
 
@@ -105,7 +105,7 @@ The template downloads the server package for the AMP host's operating system. O
 
 ## Host on Linux without AMP
 
-Linux runs the Windows game through **64-bit Wine and Xvfb**. Prepare an owned game copy with BepInEx and the patcher, then configure and start the manager:
+Linux runs the Windows game through **64-bit Wine and Xvfb**. Prepare an owned game copy by extracting `moon-client.zip` into it (BepInEx be.793 and patcher included), then configure and start the manager:
 
 ```sh
 ./moon-ds init
@@ -122,9 +122,9 @@ Download **moon-ds-docker.zip** from the release page, extract it, and run `dock
 1. downloads SteamCMD into the data volume;
 2. asks interactively for a Steam account that owns Moon Sweepers (password / Steam Guard included);
 3. downloads the game (app 5335510, Windows build) into the game volume;
-4. installs BepInEx 6 IL2CPP and the server mod from the release, then starts the server.
+4. installs BepInEx 6 IL2CPP be.793, the server mod and the included patcher from the release, then starts the server.
 
-The first run must be in the foreground so you can type the Steam credentials. Later starts skip the download and can use `-d`. Set `STEAM_USER` in `.env` to skip the account prompt, `MOON_UPDATE_GAME=1` to update the game through SteamCMD, and `GAME_DIR`/`DATA_DIR` to use bind mounts instead of named volumes. Every `MOON_*` setting can be passed as an environment variable.
+The first run must be in the foreground: the container prints what it needs and asks for your Steam username, then SteamCMD asks for your password (not shown) and Steam Guard if required. Later starts skip the download and can use `-d`. The container prints step-by-step login instructions. Copy `.env.example` to `.env` and set `STEAM_USER` to skip the username prompt, `MOON_UPDATE_GAME=1` to update the game through SteamCMD, and `GAME_DIR`/`DATA_DIR` to use bind mounts instead of named volumes. Every `MOON_*` setting can be passed as an environment variable.
 
 ```sh
 unzip moon-ds-docker.zip -d moon-ds
