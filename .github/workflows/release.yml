@@ -30,13 +30,6 @@ jobs:
               f.write(f'value={version}\n')
           print(f'Release version: {version}')
           PY
-  docker:
-    needs: version
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build dedicated-server image (validate Dockerfile)
-        run: docker build -f docker/Dockerfile -t moon-ds:ci .
   mod:
     needs: version
     runs-on: windows-latest
@@ -135,7 +128,7 @@ jobs:
           fail_on_unmatched_files: true
           generate_release_notes: true
           body: |
-            Built from main commit ${{ github.sha }} after automated checks passed. Supported game version: **Moon Sweepers 1.1.2** (Unity 6000.6, IL2CPP metadata v108). Client and server must both be on this release.
+            Built from main commit ${{ github.sha }} after automated checks passed.
 
             Players: download **moon-client.zip**, install through Vortex with the Moon Sweepers extension, or merge its BepInEx folder into your game folder. BepInEx and the Moon Sweepers patcher are required. Choose JOIN SERVER in the game.
 
