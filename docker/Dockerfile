@@ -22,13 +22,11 @@ COPY Cargo.toml Cargo.lock ./
 COPY src/ src/
 RUN cargo build --release --locked --bin moon-ds -j 2 && strip target/release/moon-ds
 
-# ---------- 3. Valve Steamworks SDK redistributable (app 1007, Windows files, anonymous)
-FROM steamcmd/steamcmd:latest AS redist
-RUN steamcmd +@sSteamCmdForcePlatformType windows +force_install_dir /redist \
-        +login anonymous +app_update 1007 validate +quit \
- && ls /redist/steamclient64.dll /redist/tier0_s64.dll /redist/vstdlib_s64.dll
-
-# ---------- 4. runtime
+# ---------- 3. runtime
+# Steamworks redist (app 1007) is committed under docker/redist/ and COPY'd
+# instead of downloaded here: the build container's DNS cannot resolve Steam
+# CDN hostnames (steampipe.steamcontent.com, cm0.steam.valve.com) -> "no name
+# available" (38). Downloaded once on the host with SteamCMD.
 FROM debian:trixie-slim
 RUN apt-get update \
  && apt-get install -y --no-install-recommends wine wine64 xvfb xauth ca-certificates tini procps \
@@ -38,7 +36,7 @@ RUN apt-get update \
  && chown -R moon:moon /srv/moon
 COPY --from=manager /src/target/release/moon-ds /opt/moon/moon-ds
 COPY --from=mod /src/mod/MoonDedicated.dll /src/mod/MoonLoaderCompatibility.dll /opt/moon/mod/
-COPY --from=redist /redist/steamclient64.dll /redist/tier0_s64.dll /redist/vstdlib_s64.dll /opt/moon/redist/
+COPY docker/redist/steamclient64.dll docker/redist/tier0_s64.dll docker/redist/vstdlib_s64.dll /opt/moon/redist/
 COPY docker/entrypoint.sh /opt/moon/entrypoint.sh
 RUN chmod 755 /opt/moon/entrypoint.sh /opt/moon/moon-ds
 
