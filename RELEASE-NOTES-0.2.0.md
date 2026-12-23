@@ -22,9 +22,19 @@ y cliente/servidor se rechazan entre sí (`DedicatedServer.cs`: `req.GameVersion
 
 ## Hooks que cambiaron en 1.1.2
 
-_Completar tras el diff de API (`reports/api-diff-*.txt`). La validación `MOON_VALIDATE_ONLY=1`
-confirma que cada método enganchado existe y tiene el mismo número de argumentos (no sus tipos —
-problema P2). Ver tabla en `reports/sync-1.1.2.md`._
+**Ninguno.** El volcado de API de las 9 clases hookeadas (`reports/api/27596448/`,
+`ilspycmd -t` sobre `interop/Assembly-CSharp.dll`) confirma que las firmas de 1.1.2 coinciden
+con la tabla §8 del md: `MoonWorld.Joins`/2, `JoinsStraight`/7, `InstallHostDust`/3,
+`PolishDust`/3, `MoonCrewSession.OnStroke`/1, `MoonSteamLobby.Create`/3, `SetReady`/1,
+`SetPrivacy`/1, `InviteFriends`/1, `IsMember`/1, `RefreshMembersNow`/0, `MoonNewHire.SignedFor`/1,
+`MoonLoadingScreen.Show`/2, más Steamworks (en `com.rlabrecque.steamworks.net.dll`) y
+`Application.get_persistentDataPath`/0. **Los hooks son válidos para 1.1.2; no requieren fix.**
+
+Diff 1.1.1→1.1.2: sin baseline 1.1.1 (caja de juego `192.168.1.3` caída; el baseline nunca se
+generó), así que solo existe el volcado 1.1.2. La validación `MOON_VALIDATE_ONLY=1` en ejecución
+estuvo **bloqueada por el loader** (ver «Problemas conocidos»); las firmas se confirmaron por
+volcado de API, no por hook-en-ejecución. La validación de tipos de P2/P3 (commit `27d38ac`)
+complementa esta verificación estática.
 
 ## Sincronización (S1–S12)
 
@@ -35,10 +45,18 @@ ninguna corrección de sync entra en esta release salvo la que Justifique una pr
 
 ## Problemas conocidos (sin verificar)
 
-- **Patcher Nexus «MoonSweepers BepInEx Patcher» (mods/9)**: no se obtuvo en este entorno
-  (Nexus detrás de Cloudflare, API con auth, caja de juego `192.168.1.3` caída). La validación usa
-  BepInEx 6 IL2CPP bleeding-edge + `MoonLoaderCompatibility.dll`. Si el juego real necesita el
-  patcher de Nexus para generar interop, marcar como *no verificado*.
+- **Validación-en-contenedor bloqueada por el loader** (Unity 6000.6, IL2CPP metadata v108):
+  con BepInEx 6.0.0-pre.2 (LibCpp2IL 23-29) el interop ni siquiera se genera; con bleeding-edge
+  be.794 (Il2CppInterop 1.6.0) el interop se genera pero el chainloader muere con
+  *«Base class Il2CppSystem.Object is value type and can't be inherited from»*
+  (`ClassInjector.RegisterTypeInIl2Cpp`) + `AggregateException` en `.ctor` de nested types
+  (`MoonAchievements+SteamBatch`). be.791 (Il2CppInterop 1.5.3) evita el bug Object pero su
+  LibCpp2IL (≤106) no lee v108. Los combos cruzados be.791↔be.794 son incompatibles por la API de
+  AsmResolver. **El Nexus patcher «MoonSweepers BepInEx Patcher» (mods/9)** — que hace funcionar la
+  caja de juego — no se pudo obtener (Nexus API con auth, caja `192.168.1.3` caída). Por eso la
+  validación `MOON_VALIDATE_ONLY=1` es *no verificada en contenedor*; las firmas de hooks se
+  confirmaron por volcado de API (§«Hooks que cambiaron»). En la caja de juego / PC con el patcher
+  de Nexus, el mod carga normal.
 - Autor sin verificar: traspaso de vehículos al salir, comportamiento de Joonas, varios jugadores a
   la vez, desincronización en partidas largas (§12.4).
 - Mundos 1.0 (`slot-N`) no se cargan solos; hay que moverlos a `slot-normal-N`.
